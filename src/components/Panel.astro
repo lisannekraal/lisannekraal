@@ -1,0 +1,18 @@
+---
+// The panel's shell
+---
+
+<aside id="panel" aria-label="Details" hidden>
+  <header class="panel-head">
+    <span class="panel-label" id="panel-label"></span>
+    <button id="panel-close" type="button" aria-label="Close">×</button>
+  </header>
+  <div id="panel-content"></div>
+</aside>
+
+<!-- A clip, large: opened by clicking one in the panel. -->
+<dialog id="viewer" aria-label="Video">
+  <button id="viewer-close" type="button" aria-label="Close">×</button>
+  <video id="viewer-video" controls loop muted playsinline></video>
+  <p id="viewer-name"></p>
+</dialog>

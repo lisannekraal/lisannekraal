@@ -1,0 +1,304 @@
+/* Structure and plain defaults only. Every colour, font and texture comes from style.css,
+   which loads after this file and sets the tokens used here. */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+#map {
+  position: fixed;
+  inset: 0;
+}
+
+.texture {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--texture);
+  opacity: var(--texture-opacity);
+  mix-blend-mode: var(--texture-blend);
+}
+
+/* Each pin and the cyclist sit in a .marker that MapLibre positions. Stacking between
+   markers is set here, on the wrapper. Pins are above the cyclist, so she can never
+   cover a pin and make it unclickable; past pins sit under the others. */
+.marker:has(.cyclist) {
+  z-index: 1;
+}
+
+.marker:has(.pin) {
+  z-index: 3;
+}
+
+.marker:has(.pin[data-status='past']) {
+  z-index: 2;
+}
+
+/* The wrapper is as big as the label but sits on the point, so it must not catch clicks
+   meant for the map; only the button inside it does. */
+.marker {
+  pointer-events: none;
+}
+
+.pin,
+.cyclist {
+  position: relative;
+  display: block;
+  pointer-events: auto;
+}
+
+/* Project pins: loudest thing on the map. */
+.pin {
+  width: var(--pin-size);
+  height: var(--pin-size);
+  padding: 0;
+  border: var(--pin-border);
+  border-radius: 50%;
+  background: var(--pin-fill);
+  cursor: pointer;
+}
+
+.pin[data-status='past'] {
+  background: var(--pin-fill-past);
+}
+
+.pin:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.pin-label {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 2px 6px;
+  background: var(--label-bg);
+  color: var(--label-text);
+  font: var(--label-font);
+  white-space: nowrap;
+}
+
+/* Far out the three pins sit on one spot, so their labels would stack. */
+[data-zoom='far'] .pin-label {
+  display: none;
+}
+
+/* The cyclist: second loudest. */
+.cyclist {
+  width: var(--cyclist-size);
+  height: var(--cyclist-size);
+  border: var(--cyclist-border);
+  border-radius: 50%;
+  background: var(--cyclist-fill);
+  box-sizing: border-box;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* A larger invisible hit area: she is small and moving. */
+.cyclist::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+}
+
+.cyclist:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The panel: a sheet on the right edge. Its look is in style.css. */
+#panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--panel-width, 380px);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: var(--panel-bg, var(--label-bg));
+  color: var(--panel-text, var(--label-text));
+  border-left: var(--panel-border, none);
+  z-index: 2;
+}
+
+#panel[hidden] {
+  display: none;
+}
+
+#panel-close {
+  cursor: pointer;
+}
+
+/* Page furniture: plain defaults. style.css repositions, restyles or hides these. */
+#site-header {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 6px 10px;
+  background: var(--label-bg);
+  color: var(--label-text);
+}
+
+#site-header p {
+  margin: 0;
+}
+
+.site-statement {
+  font-weight: 700;
+}
+
+#menu {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 12px;
+  padding: 6px 10px;
+  background: var(--label-bg);
+  font: var(--label-font);
+}
+
+#menu a {
+  color: var(--label-text);
+}
+
+/* Contact details in the menu: off by default. style.css shows them with `display: block` (or grid). */
+.menu-contact {
+  display: none;
+}
+
+.menu-contact p {
+  margin: 0;
+}
+
+/* Menu button: off by default. style.css shows this and hides
+   #menu unless html[data-menu='open']. */
+#menu-toggle {
+  display: none;
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--label-text);
+  background: var(--label-bg);
+  color: var(--label-text);
+  font: var(--label-font);
+  cursor: pointer;
+}
+
+/* What a visitor sticker means, shown on hover. Placement only; its look is the .tag in style.css. */
+.sticker-tip {
+  position: absolute;
+  z-index: 4;
+  translate: 12px -50%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sticker-tip[hidden] {
+  display: none;
+}
+
+#menu a[aria-current] {
+  text-decoration: none;
+  font-weight: 700;
+}
+
+#sticker-action {
+  position: fixed;
+  right: 8px;
+  bottom: 36px;
+  display: grid;
+  justify-items: start;
+  padding: 6px 10px;
+  border: 1px solid var(--label-text);
+  background: var(--label-bg);
+  color: var(--label-text);
+  font: var(--label-font);
+  cursor: pointer;
+}
+
+#sticker-action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The projects as a list: off by default. style.css shows it with `display: block` (or grid, flex). */
+#project-index {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-link {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Circular text: off by default. style.css shows it with `display: block`. */
+.sticker-ring {
+  display: none;
+  width: 110px;
+  height: 110px;
+  fill: currentColor;
+  font: 500 10px var(--font-mono);
+  animation: spin 17s linear infinite;
+}
+
+#marquee {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  padding: 4px 0;
+  background: var(--label-bg);
+  color: var(--label-text);
+  font: var(--label-font);
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: inline-flex;
+  animation: marquee 40s linear infinite;
+}
+
+.marquee-track span {
+  padding-right: 0.5em;
+}
+
+@keyframes marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .sticker-ring {
+    animation: none;
+  }
+}
+

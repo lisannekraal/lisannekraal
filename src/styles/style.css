@@ -1,0 +1,1220 @@
+/* Courier Prime is served from this site (the @fontsource package). Zodiak comes from
+   Fontshare's servers: its licence does not allow the files in a public repository. */
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/700.css';
+@import url('https://api.fontshare.com/v2/css?f[]=zodiak@1,2&display=swap');
+
+/* The site's look. Loads after base.css, which holds structure and plain defaults. This file
+   is also the style guide: the principles are here, the tokens below say what each is for,
+   and each component's rules carry their own notes.
+
+   Principles
+   - The map is the page: its land is the page colour, so what sits on it carries the message.
+   - Loudness: project labels first, then the cyclist, then visitor stickers. Stickers never
+     get colour or size that competes with projects. No text or borders on the map drawing.
+   - One accent, pink, and it means "you can click this". No second accent.
+   - Two typefaces, no third: Courier Prime for anything functional, Zodiak for display.
+   - One large element per view (the statement); everything else is small.
+   - Flat: plain fills and the lines below. No shadows, gradients, grain or textures.
+   - Marks and connecting lines are brush strokes; the sticker's scallop is the one piece of
+     exact geometry.
+   - A small set of everything: eight tones, three corners, the lines listed below.
+
+   Case: lowercase for the statement, headings, labels, tags, the menu, captions and the
+   marquee; sentence case for running text.
+   Hover: objects grow to 108% in 150ms (labels, the cyclist, buttons, the badge); ink turns
+   pink (the badge, the menu and close marks, links); labels, the cyclist and buttons also
+   flip to sheet with an ink edge.
+   Tilt: project labels and the name label by 1.5 to 2.5 degrees, the badge by 8, stickers by
+   up to 12. Nothing else is tilted.
+   Movement: the cyclist, the marquee and the badge's ring. All stop under reduced motion.
+
+   Colours read by the map itself (--sticker-dot, --route-line, --stamp-*) must be hex, rgb()
+   or hsl(). Screenshots of the directions this grew out of are in docs/earlier-designs/. */
+:root {
+  color-scheme: light dark; /* dark mode follows the device setting */
+
+  /* Tones. Eight roles, each written once as light-dark(light, dark). Everything else on the
+     site, the map drawing included, takes its colour from these; other colour comes from
+     content (the videos, later photos). In the dark, ink is light, so project labels turn
+     light with dark type and stay the highest contrast. The accent is the same in both. */
+  --ground: light-dark(#f6f5f0, #1b1b1e); /* page, map land, menu */
+  --sheet: light-dark(#ffffff, #27272b); /* panel, marquee, badge, stickers */
+  --shade: light-dark(#ebe9e2, #121214); /* water, video tile, past label */
+  --hair: light-dark(#d5d2c8, #3b3b40); /* hairlines, roads */
+  --mid: light-dark(#a5a299, #706e68); /* past point, route, sticker dots */
+  --muted: light-dark(#6a675f, #a8a59c); /* captions */
+  --ink: light-dark(#17171a, #f6f5f0); /* text, labels, marks */
+  --accent: #ff3ea5; /* clickable */
+
+  /* Corners: three shapes. A pill for small things that speak or get clicked, a sheet corner
+     for surfaces that hold content, square for strips that run edge to edge. */
+  --radius-pill: 999px;
+  --radius-sheet: 12px;
+
+  /* Lines. Brush strokes aside: 1px hairlines for structure, 1px ink for the outline of an
+     object, 2px ink for focus and under a link (accent on hover), and one heavy line, the 4px edge of a
+     project label. */
+  --ring: 2px solid var(--ink);
+
+  /* Hand-drawn marks, used as masks: three lines for the menu button, a cross to close
+     the menu and the panel. Each stroke is a filled shape, thicker where the brush lands and
+     thinner where it lifts. Three weights: these two marks heaviest, the loop round a point
+     in between, the line to a label finest. A new mark uses one of the three. Each takes its
+     colour from where it is used. */
+  --mark-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='black'%3E%3Cpath d='M6.5 12C15 11.2 28 11.6 37.7 12.3C38 13 37.9 13.9 37.4 14.4C27.5 13.9 15.5 14 7 14.7C6.3 14 6.2 12.8 6.5 12Z'/%3E%3Cpath d='M8.7 21.1C17 20.7 26 21.2 34.6 21.6C35 22.3 34.9 23.2 34.4 23.7C26 23.5 17 23.3 9.1 23.8C8.4 23.1 8.3 21.9 8.7 21.1Z'/%3E%3Cpath d='M6.9 30.1C14 30.9 27 30.6 37.4 29.5C37.8 30.1 37.8 31.1 37.4 31.7C27 32.8 14.5 33.2 7.3 32.8C6.6 32.1 6.5 30.9 6.9 30.1Z'/%3E%3C/svg%3E");
+  --mark-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='black'%3E%3Cpath d='M8.6 10.9C8.5 9.7 9.4 9 10.6 9.2C20.8 15.4 28.4 23.9 36 32.6C36 33.5 35.5 34.2 34.7 34.2C27.2 25.1 18.5 17.4 8.6 10.9Z'/%3E%3Cpath d='M10.4 33.4C17 24.4 25.3 15.6 33.6 8.2C34.5 8 35.1 8.6 34.9 9.5C26.5 17.4 19 25.9 12.2 35.2C11.1 35.6 10.1 34.6 10.4 33.4Z'/%3E%3C/svg%3E");
+  /* The sticker outline: a circle with twenty scallops, used as a mask. Exact geometry. */
+  --scallop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M94.0 50.0A7 7 0 0 1 91.8 63.6A7 7 0 0 1 85.6 75.9A7 7 0 0 1 75.9 85.6A7 7 0 0 1 63.6 91.8A7 7 0 0 1 50.0 94.0A7 7 0 0 1 36.4 91.8A7 7 0 0 1 24.1 85.6A7 7 0 0 1 14.4 75.9A7 7 0 0 1 8.2 63.6A7 7 0 0 1 6.0 50.0A7 7 0 0 1 8.2 36.4A7 7 0 0 1 14.4 24.1A7 7 0 0 1 24.1 14.4A7 7 0 0 1 36.4 8.2A7 7 0 0 1 50.0 6.0A7 7 0 0 1 63.6 8.2A7 7 0 0 1 75.9 14.4A7 7 0 0 1 85.6 24.1A7 7 0 0 1 91.8 36.4A7 7 0 0 1 94.0 50.0z'/%3E%3C/svg%3E");
+  /* The exact point and the loop drawn round it, as one mask: a filled dot in the middle and a
+     brush stroke round it. Bold is the same stroke gone over again. */
+  --loop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Ccircle cx='19' cy='15' r='6'/%3E%3Cpath d='M10.3 6.7L12.3 6.6L14.1 6.1L16.0 5.7L18.0 5.5L20.0 5.5L22.0 5.7L23.9 6.1L25.7 6.6L27.4 7.3L28.9 8.2L30.3 9.2L31.3 10.4L32.1 11.7L32.7 13.3L32.9 15.1L32.8 16.8L32.4 18.3L31.8 19.7L30.9 21.0L29.7 22.1L28.3 23.2L26.7 24.1L24.9 24.8L22.9 25.4L20.8 25.8L18.6 26.1L16.4 26.2L14.1 26.1L12.6 25.8L11.1 25.4L9.8 24.9L8.7 24.2L7.6 23.5L6.8 22.6L6.0 21.7L5.4 20.7L5.0 19.6L4.6 18.5L4.5 17.3L4.5 16.0L4.6 14.6L4.9 13.3L5.4 12.0L6.1 10.8L6.9 9.7L7.9 8.8L9.1 7.9L10.5 7.2L12.0 6.6L13.7 6.2L15.6 5.8L17.6 5.7L19.7 5.7L22.0 5.8L24.3 6.2L26.9 6.4L27.1 5.6L24.6 4.7L22.1 4.3L19.8 4.1L17.5 4.0L15.4 4.1L13.4 4.4L11.5 4.9L9.7 5.5L8.2 6.3L6.7 7.3L5.5 8.4L4.5 9.7L3.6 11.2L3.1 12.7L2.7 14.3L2.5 15.9L2.6 17.4L2.8 18.9L3.2 20.2L3.7 21.6L4.5 22.8L5.4 23.9L6.5 24.9L7.7 25.8L9.0 26.5L10.5 27.2L12.1 27.6L13.9 27.9L16.3 28.1L18.7 28.0L21.1 27.8L23.4 27.4L25.5 26.8L27.6 26.0L29.5 25.1L31.2 23.9L32.6 22.5L33.9 21.0L34.8 19.2L35.4 17.2L35.6 15.0L35.3 12.7L34.7 10.6L33.6 8.8L32.2 7.1L30.6 5.8L28.7 4.7L26.7 3.8L24.6 3.2L22.4 2.8L20.1 2.6L17.8 2.6L15.6 2.8L13.4 3.2L11.3 3.9L9.7 5.3Z'/%3E%3C/svg%3E");
+  --loop-bold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Ccircle cx='19' cy='15' r='6'/%3E%3Cpath d='M10.5 7.3L12.7 7.6L14.3 7.1L16.2 6.8L18.0 6.6L19.9 6.6L21.8 6.8L23.7 7.1L25.4 7.6L26.9 8.3L28.3 9.1L29.5 10.0L30.5 11.0L31.2 12.2L31.7 13.5L31.9 15.1L31.9 16.6L31.6 18.0L31.0 19.2L30.2 20.4L29.1 21.5L27.8 22.5L26.3 23.3L24.6 24.1L22.7 24.7L20.7 25.1L18.6 25.3L16.4 25.4L14.2 25.3L12.7 25.1L11.4 24.7L10.1 24.2L9.0 23.6L8.1 23.0L7.3 22.2L6.6 21.3L6.0 20.4L5.6 19.4L5.3 18.3L5.2 17.2L5.2 16.0L5.3 14.8L5.6 13.5L6.1 12.3L6.7 11.2L7.5 10.2L8.4 9.3L9.5 8.5L10.8 7.8L12.2 7.3L13.8 6.8L15.6 6.5L17.6 6.3L19.7 6.3L21.9 6.4L24.2 6.7L26.9 6.7L27.1 5.3L24.7 4.2L22.2 3.7L19.8 3.5L17.5 3.4L15.3 3.5L13.2 3.8L11.3 4.2L9.5 4.9L7.8 5.7L6.3 6.7L5.0 7.9L3.9 9.3L3.0 10.8L2.4 12.5L2.0 14.2L1.8 15.8L1.8 17.4L2.1 19.0L2.5 20.5L3.1 21.9L3.9 23.2L4.9 24.4L6.0 25.4L7.3 26.4L8.7 27.2L10.3 27.8L12.0 28.3L13.8 28.7L16.3 28.8L18.8 28.8L21.2 28.6L23.5 28.2L25.8 27.6L27.9 26.8L29.9 25.8L31.7 24.6L33.3 23.1L34.7 21.4L35.7 19.5L36.3 17.3L36.5 15.0L36.3 12.5L35.6 10.2L34.5 8.1L33.0 6.4L31.2 4.9L29.2 3.7L27.1 2.8L24.8 2.1L22.5 1.7L20.2 1.5L17.8 1.5L15.4 1.7L13.1 2.2L10.9 2.8L9.5 4.7Z'/%3E%3C/svg%3E");
+  /* The line from a point to its label: one fine brush stroke down or up, then one across.
+     Wide where it leaves the point, thin where it reaches the label, and slightly bowed. Each
+     comes in two directions so the wide end is always at the point. They stretch to any length. */
+  --stroke-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 100' preserveAspectRatio='none'%3E%3Cpath d='M7.05 0C9.3 28 5.9 66 7.5 100L8.5 100C6.9 68 10.3 30 8.95 0Z'/%3E%3C/svg%3E");
+  --stroke-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 100' preserveAspectRatio='none'%3E%3Cpath d='M7.05 100C9.3 72 5.9 34 7.5 0L8.5 0C6.9 32 10.3 70 8.95 100Z'/%3E%3C/svg%3E");
+  --stroke-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 16' preserveAspectRatio='none'%3E%3Cpath d='M0 7.5C30 6.1 64 9.6 100 7.75L100 8.25C66 10.3 32 6.9 0 8.5Z'/%3E%3C/svg%3E");
+  --stroke-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 16' preserveAspectRatio='none'%3E%3Cpath d='M100 7.5C70 6.1 36 9.6 0 7.75L0 8.25C34 10.3 68 6.9 100 8.5Z'/%3E%3C/svg%3E");
+
+  --edge: 16px;
+  /* The statement's first-line indent: room for the name label, which never runs to three lines. */
+  --statement-indent: max(13vw, 216px);
+  /* Project labels and the name label share one size, the menu's. */
+  --label-size: 15px;
+
+  /* Type. Courier Prime is the functional face: labels, tags, captions, the menu, the
+     marquee; regular weight, small. Zodiak is the decorated one: thin (weight 200) for the
+     statement, regular for running text, italic for one-line leads and for the count and
+     initials on stickers. */
+  --font-display: 'Zodiak', 'Iowan Old Style', Georgia, serif;
+  --font-body: var(--font-display);
+  --font-mono: 'Courier Prime', 'Courier New', monospace;
+
+  /* What base.css asks for, in terms of the roles above */
+  --page-bg: var(--ground);
+  --text: var(--ink);
+  --focus: var(--ink);
+  --label-font: 400 12px/1.3 var(--font-mono);
+  --label-bg: var(--sheet);
+  --label-text: var(--ink);
+  --texture: none;
+  --texture-opacity: 0;
+  --texture-blend: normal;
+  --pin-size: auto;
+  --pin-fill: var(--ink);
+  --pin-fill-past: var(--shade);
+  --pin-border: 4px solid var(--sheet);
+  --cyclist-size: 32px;
+  --cyclist-fill: transparent;
+  --cyclist-border: 0;
+  --route-line: var(--mid);
+  --panel-bg: var(--sheet);
+  --panel-text: var(--ink);
+  --panel-width: min(560px, 100vw);
+  --panel-border: 1px solid var(--hair);
+
+  /* Visitor stickers: tiny dots until zoomed well in, then small copies of the sticker badge */
+  --sticker-switch-zoom: 13;
+  --sticker-dot-scale: 0.7;
+  --stamp-scale: 1;
+  --sticker-dot: var(--mid);
+}
+
+/* Focus, everywhere: the same ring at the same distance. */
+.pin:focus-visible .pin-label,
+html[data-zoom='far'] .pin:focus-visible,
+.site-name:focus-visible,
+.panel-meta a:focus-visible,
+.panel-rows a:focus-visible,
+.cyclist:focus-visible,
+#menu-toggle:focus-visible,
+#menu a:focus-visible,
+.menu-contact a:focus-visible,
+#panel-close:focus-visible,
+#sticker-action:focus-visible,
+.button:focus-visible,
+video.panel-clip:focus-visible,
+#viewer-close:focus-visible,
+.stamp-option:has(input:focus-visible) {
+  outline: var(--ring);
+  outline-offset: 3px;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+.texture {
+  display: none;
+}
+
+/* ---------- Header (journal): the statement, huge, across the top; the name small in its indent ---------- */
+#site-header {
+  /* Distance from the top of the header to the baseline of the first big line. */
+  --first-baseline: 5.01vw;
+  /* 14px, or lower on narrow windows so the two-line name label above that baseline stays on screen. */
+  top: max(14px, calc(2.7 * var(--label-size) + 24px - var(--first-baseline)));
+  left: 16px;
+  right: 190px;
+  max-width: none;
+  padding: 0;
+  background: none;
+  text-transform: lowercase;
+  pointer-events: none; /* pins and map stay reachable through the type */
+}
+
+/* The name is a small label in the indent of the first line, standing on that line's baseline,
+   so it reads as the start of the sentence. It looks like a project label (the look is shared
+   with .pin-label below) and, like the cyclist, opens the about panel. */
+.site-name {
+  position: absolute;
+  top: var(--first-baseline);
+  left: 0;
+  translate: 0 -100%;
+  /* At least 20ch of text ("platform developer" on one line) plus padding and border: the
+     label is a button, so its width includes them. Two lines at most. */
+  max-width: max(12vw, calc(20ch + 24px));
+  padding: 7px 8px 5px;
+  font: 400 var(--label-size)/1.35 var(--font-mono);
+  letter-spacing: 0.01em;
+  text-align: left;
+  pointer-events: auto; /* the rest of the header lets clicks through */
+  cursor: pointer;
+}
+
+.site-statement {
+  font: 200 5.8vw/0.9 var(--font-display);
+  letter-spacing: -0.04em;
+  word-spacing: 0.16em;
+  text-indent: var(--statement-indent);
+}
+
+/* ---------- Pins: the project name is the pin. A black label, white border, white
+   typewriter letters, a couple of degrees off-axis (--tilt), each with its own rounding (--round).
+   Scatter's mechanism: --tx / --ty is where the label lies relative to the exact point; the
+   right-angle line and the dot follow from those two numbers. |--tx| must exceed half the
+   label width. The look sits on .pin-label so the hover grows only the label. */
+.pin,
+.pin[data-status='past'] {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  translate: var(--tx) var(--ty);
+}
+
+.pin[data-pin='the-family-table'] {
+  --tx: 170px;
+  --ty: 70px;
+  --over-v: 4px;
+  --over-h: 0px;
+}
+
+.pin[data-pin='community-sauna'] {
+  --tx: 150px;
+  --ty: -40px;
+  --over-v: 0px;
+  --over-h: 3px;
+  --loop-turn: 14deg;
+}
+
+.pin[data-pin='catcalls-of-amsterdam'] {
+  --tx: -200px;
+  --ty: 80px;
+  --over-v: 2px;
+  --over-h: 1px;
+  --loop-turn: 172deg;
+}
+
+/* Each project's label, its shape and how crooked it lies: on the map and at the top of its panel. */
+[data-pin='the-family-table'] {
+  --round: var(--radius-pill);
+  --tilt: 2deg;
+}
+
+[data-pin='community-sauna'] {
+  --round: var(--radius-sheet);
+  --tilt: -2.5deg;
+}
+
+[data-pin='catcalls-of-amsterdam'] {
+  --round: 0;
+  --tilt: -1.5deg;
+}
+
+/* The name label, and the heading of the about panel it opens. */
+.site-name,
+.panel-label[data-pin='about'] {
+  --round: 0;
+  --tilt: -2deg;
+}
+
+.pin-label,
+.panel-label {
+  position: static;
+  display: block;
+  translate: none;
+  padding: 8px 11px 5px;
+  font: 400 var(--label-size)/1 var(--font-mono);
+}
+
+/* The label look, shared by the project labels, the name label in the header and the heading
+   of the panel. */
+.pin-label,
+.panel-label,
+.site-name {
+  border: var(--pin-border);
+  border-radius: var(--round, var(--radius-pill));
+  background: var(--pin-fill);
+  color: var(--ground);
+  text-transform: lowercase;
+  rotate: var(--tilt, 0deg);
+  transition: scale 150ms ease-out;
+}
+
+/* Past: same shape, greyed out. The name label is as quiet as a past project. */
+.pin[data-status='past'] .pin-label,
+.panel-label[data-status='past'],
+.panel-label[data-pin='about'],
+.site-name {
+  background: var(--pin-fill-past);
+  color: var(--muted);
+}
+
+/* Hover only (stickers): the label grows in place and flips from black to white with black
+   type; the border turns black so the white label keeps its edge on the pale map. Not on
+   focus, so a pin that was clicked, or gets focus back when the panel closes, looks at rest. */
+.pin:hover .pin-label,
+.site-name:hover {
+  border-color: var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+  scale: 1.08;
+}
+
+/* Keyboard: the ring goes round the label, with no colour change. */
+.pin:focus-visible {
+  outline: 0;
+}
+
+/* The connector: a stroke down or up from the point to the height of the label, then a stroke
+   across to the label's edge. The box reaches 8px past the point and the label edge, so each
+   16px-wide stroke, which bows a little inside that width, is centred on the line it draws.
+   Four mask layers, one per direction; the signs of --tx and --ty size the two that do not
+   apply down to nothing. --over-v is how far the upright stroke runs past the corner and
+   --over-h how far before the corner the stroke across starts, so no two corners are alike. */
+.pin::before {
+  --line: var(--ink);
+  --upright: calc(100% - 16px + var(--over-v, 1px)); /* starts on the point itself */
+  --across: calc(100% - 8px + var(--over-h, 1px));
+  --at-point: clamp(0%, -1000 * var(--tx), 100%); /* the side of the box the point is on */
+  --at-label: clamp(0%, 1000 * var(--ty), 100%); /* top or bottom: where the label is */
+  content: '';
+  position: absolute;
+  left: calc(min(50% - var(--tx), 100%) - 8px);
+  top: calc(min(50%, 50% - var(--ty)) - 8px);
+  width: calc(max(var(--tx), -1 * var(--tx)) - 50% + 16px);
+  height: calc(max(var(--ty), -1 * var(--ty)) + 16px);
+  background: var(--line);
+  -webkit-mask:
+    var(--stroke-down) left var(--at-point) top 8px / 16px clamp(0px, 1000 * var(--ty), var(--upright)) no-repeat,
+    var(--stroke-up) left var(--at-point) bottom 8px / 16px clamp(0px, -1000 * var(--ty), var(--upright)) no-repeat,
+    var(--stroke-right) 100% var(--at-label) / clamp(0px, 1000 * var(--tx), var(--across)) 16px no-repeat,
+    var(--stroke-left) 0 var(--at-label) / clamp(0px, -1000 * var(--tx), var(--across)) 16px no-repeat;
+  mask:
+    var(--stroke-down) left var(--at-point) top 8px / 16px clamp(0px, 1000 * var(--ty), var(--upright)) no-repeat,
+    var(--stroke-up) left var(--at-point) bottom 8px / 16px clamp(0px, -1000 * var(--ty), var(--upright)) no-repeat,
+    var(--stroke-right) 100% var(--at-label) / clamp(0px, 1000 * var(--tx), var(--across)) 16px no-repeat,
+    var(--stroke-left) 0 var(--at-label) / clamp(0px, -1000 * var(--tx), var(--across)) 16px no-repeat;
+  pointer-events: none;
+}
+
+/* The exact point on the map, in the accent, with a marker loop drawn round it by hand, ends
+   overlapping, each one turned differently. One box centred on the point: the mask cuts the
+   dot and the pen line, the gradient colours them and gives the dot its white edge. */
+.pin::after {
+  --point: var(--accent);
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--tx) - 19px);
+  top: calc(50% - var(--ty) - 15px);
+  width: 38px;
+  height: 30px;
+  background: radial-gradient(circle, var(--point) 0 4px, var(--ground) 4.5px 6px, var(--point) 6.5px);
+  -webkit-mask: var(--loop) center / contain no-repeat;
+  mask: var(--loop) center / contain no-repeat;
+  rotate: var(--loop-turn, 0deg);
+  cursor: pointer; /* the point is part of the button: hovering or clicking it counts */
+}
+
+/* Hover goes over the loop again, thicker. */
+.pin:hover::after {
+  -webkit-mask-image: var(--loop-bold);
+  mask-image: var(--loop-bold);
+}
+
+.pin[data-status='past']::before {
+  --line: var(--mid);
+}
+
+.pin[data-status='past']::after {
+  --point: var(--mid);
+}
+
+/* Far out the three pins share one spot: no labels, no lines, just the pink point. */
+html[data-zoom='far'] .pin {
+  --tx: 0px;
+  --ty: 0px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--sheet);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+html[data-zoom='far'] .pin[data-status='past'] {
+  background: var(--mid);
+}
+
+html[data-zoom='far'] .pin::before,
+html[data-zoom='far'] .pin::after {
+  display: none;
+}
+
+html[data-zoom='far'] .pin:hover,
+html[data-zoom='far'] .pin:focus-visible {
+  background: var(--ink);
+}
+
+/* ---------- Cyclist (desktop): a pixel bike with a name tag; with her ferry, the only pixel
+   drawings on the site. She rides the route between the projects and opens the about panel.
+   Project labels sit above her. ---------- */
+.cyclist {
+  width: 32px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* The wheels, in the accent, are the button's own background; the frame is a mask filled
+   with ink, so it turns light on a dark map. Both bob together. The halo keeps her legible
+   on any ground. */
+.cyclist {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff3ea5' d='M1 5h3v1H1zM0 6h1v3H0zM4 6h1v3H4zM1 9h3v1H1zM12 5h3v1h-3zM11 6h1v3h-1zM15 6h1v3h-1zM12 9h3v1h-3z'/%3E%3C/svg%3E")
+    center 0 / 100% 100% no-repeat;
+  filter: drop-shadow(1px 0 0 var(--ground)) drop-shadow(-1px 0 0 var(--ground)) drop-shadow(0 1px 0 var(--ground))
+    drop-shadow(0 -1px 0 var(--ground));
+  animation: wheels-bob 0.5s steps(2, jump-none) infinite;
+  transition: scale 150ms ease-out;
+}
+
+/* Hover, as for the labels: she grows and flips, the frame and her name light on an ink edge. */
+.cyclist:hover {
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink))
+    drop-shadow(0 -1px 0 var(--ink));
+  scale: 1.08;
+}
+
+.cyclist:hover::before {
+  background: var(--sheet);
+}
+
+.cyclist:hover::after {
+  color: var(--sheet);
+}
+
+.cyclist::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  -webkit-mask: var(--bike-frame) center / contain no-repeat;
+  mask: var(--bike-frame) center / contain no-repeat;
+  --bike-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11' shape-rendering='crispEdges'%3E%3Cpath d='M10 1h3v1h-3zM3 2h3v1H3zM11 2h1v1h-1zM5 3h7v1H5zM4 4h2v1H4zM3 5h1v2H3zM6 5h1v2H6zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM12 4h1v2h-1zM13 6h1v2h-1zM2 7h6v1H2z'/%3E%3C/svg%3E");
+  animation: combined-bob 0.5s steps(2, jump-none) infinite;
+}
+
+/* Across the IJ she is on the GVB ferry: white with sloping ends, a blue band at the
+   waterline, a blue-roofed wheelhouse and yellow bumpers, on the bike's own grid, so
+   size, halo, hover and name tag stay as they are. The bob now reads as waves. The colours
+   are the ferry's, not the site's, and are the same in light and dark. */
+.cyclist[data-vehicle='ferry'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11' shape-rendering='crispEdges'%3E%3Cpath fill='%232f8fdd' d='M5 1h6v1H5zM0 8h16v1H0zM1 9h14v1H1z'/%3E%3Cpath fill='%23fff' d='M5 2h1v1H5zM10 2h1v1H10zM5 3h6v1H5zM3 4h10v1H3zM2 5h12v1H2zM1 6h1v1H1zM3 6h1v1H3zM5 6h1v1H5zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM1 7h14v1H1z'/%3E%3Cpath fill='%2317171a' d='M6 2h4v1H6zM2 6h1v1H2zM4 6h1v1H4zM6 6h4v1H6zM11 6h1v1H11zM13 6h1v1H13z'/%3E%3Cpath fill='%23f2b632' d='M0 7h1v1H0zM15 7h1v1H15z'/%3E%3C/svg%3E");
+}
+
+.cyclist[data-vehicle='ferry']::before {
+  display: none;
+}
+
+/* Hit area from base.css, reused to carry her name under the bike. */
+.cyclist::after {
+  content: 'lisan';
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--ink);
+  font: 400 10px/1 var(--font-mono);
+  white-space: nowrap;
+}
+
+@keyframes combined-bob {
+  to {
+    translate: 0 -2px;
+  }
+}
+
+@keyframes wheels-bob {
+  to {
+    background-position: center -2px;
+  }
+}
+
+/* ---------- Menu: a hamburger top right; open, tree's sitemap, small, on a full page ---------- */
+#menu-toggle {
+  display: block;
+  top: var(--edge);
+  right: var(--edge);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  /* No box: three marker strokes drawn by hand. The strokes are a mask, so the
+     colour is a plain background and can change on hover. */
+  background: var(--ink);
+  -webkit-mask: var(--menu-mark) center / contain no-repeat;
+  mask: var(--menu-mark) center / contain no-repeat;
+  --menu-mark: var(--mark-lines);
+  font-size: 0; /* the word "menu" stays for screen readers */
+  z-index: 6;
+}
+
+/* Open: the hand-drawn cross. */
+html[data-menu='open'] #menu-toggle {
+  --menu-mark: var(--mark-cross);
+}
+
+#menu-toggle:hover {
+  background: var(--accent);
+}
+
+#menu {
+  display: none;
+}
+
+/* Open: the whole page, flat paper, over everything but the button. The tree stays small,
+   with a lot of air round it; the contact links sit at the bottom of the same page. */
+html[data-menu='open'] #menu {
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  padding: 22vh var(--menu-inset) 0;
+  background: var(--ground);
+  z-index: 5;
+}
+
+html[data-menu='open'] .menu-contact {
+  position: fixed;
+  left: var(--menu-inset);
+  right: var(--menu-inset);
+  bottom: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
+  z-index: 5;
+}
+
+html[data-menu='open'] {
+  --menu-inset: calc(var(--edge) + var(--statement-indent));
+}
+
+/* Nothing under the overlay can be seen, clicked or tabbed to. */
+html[data-menu='open'] :is(#map, #site-header, #project-index, #sticker-action, #marquee, #panel) {
+  visibility: hidden;
+}
+
+#menu,
+.menu-contact {
+  color: var(--ink);
+  font: 400 15px/1.6 var(--font-mono);
+  white-space: pre;
+}
+
+#menu::before {
+  content: 'lisan/';
+  display: block;
+  font-weight: 700;
+}
+
+/* Contact: one horizontal row at the bottom of the overlay, not a tree. */
+.menu-contact-title {
+  font-weight: 700;
+}
+
+#menu a,
+.menu-contact a {
+  display: block;
+  width: fit-content;
+  color: var(--ink);
+  text-decoration: underline; /* in the text's own colour: ink, pink on hover */
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+#menu a::before {
+  content: '├── ';
+  display: inline-block;
+  color: var(--ink);
+}
+
+#menu a:last-child::before {
+  content: '└── ';
+}
+
+/* Hover: ink turns pink, as for every mark and link. */
+#menu a:hover,
+.menu-contact a:hover {
+  color: var(--accent);
+}
+
+#menu a[aria-current] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The projects, one level down, under the map. */
+#menu a.menu-sub::before {
+  content: '│   ├── ';
+}
+
+#menu a.menu-sub-last::before {
+  content: '│   └── ';
+}
+
+/* ---------- Panel: a sheet on the right edge, full height. The project's label is its
+   heading; then status, a lead, clips in a row, facts as rows, and releases as cards.
+   Full screen on phones. ---------- */
+#panel {
+  font: 400 16px/1.55 var(--font-body);
+}
+
+/* The heading stays put while the panel scrolls. */
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 14px 28px;
+  background: var(--panel-bg);
+}
+
+/* The panel's heading is the label from the map (see .pin-label). A button looks like a
+   straight label. */
+.button {
+  padding: 8px 11px 5px;
+  border-radius: var(--round, var(--radius-pill));
+  background: var(--ink);
+  color: var(--ground);
+  font: 400 var(--label-size)/1 var(--font-mono);
+  text-transform: lowercase;
+}
+
+/* A button is a label you press: it grows and flips like the labels on the map. */
+.button {
+  border: 0;
+  cursor: pointer;
+  transition: scale 150ms ease-out;
+}
+
+.button:hover {
+  background: var(--sheet);
+  color: var(--ink);
+  outline: 1px solid var(--ink);
+  scale: 1.08;
+}
+
+/* The same hand-drawn cross as the open menu button. */
+#panel-close,
+#viewer-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  -webkit-mask: var(--mark-cross) center / contain no-repeat;
+  mask: var(--mark-cross) center / contain no-repeat;
+  font-size: 0; /* the "×" stays for screen readers */
+}
+
+#panel-close:hover,
+#viewer-close:hover {
+  background: var(--accent);
+}
+
+/* The menu button would sit on top of the cross. */
+body:has(#panel:not([hidden])) #menu-toggle {
+  display: none;
+}
+
+.panel-meta,
+.panel-rows dt,
+.panel-clip,
+.panel-date,
+#panel h3,
+#panel figcaption {
+  color: var(--muted);
+  font: 400 12px/18px var(--font-mono);
+  text-transform: lowercase;
+}
+
+/* Status, location and url: one plain line each, the word muted and what it says in ink. */
+.panel-meta {
+  margin: 6px 28px 14px;
+}
+
+.panel-meta div {
+  display: flex;
+  gap: 0.6em;
+}
+
+.panel-meta dt::after {
+  content: ':';
+}
+
+.panel-meta dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.panel-meta a,
+.panel-rows a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panel-meta a:hover,
+.panel-rows a:hover {
+  color: var(--accent);
+}
+
+.panel-lead {
+  margin: 0 28px 22px;
+  font: 400 22px/1.3 var(--font-display);
+}
+
+/* Clips: one at a time, the next one peeking in. Scroll or swipe sideways. */
+.panel-clips {
+  --clip-height: min(460px, 56vh); /* as tall as the panel can spare; click a clip to read it properly */
+  --clip-gap: 12px;
+  --clip-caption: 26px; /* the name under a clip: 8px of air and one 18px line */
+  display: flex;
+  align-items: flex-end; /* upright and wide clips stand on one line */
+  gap: var(--clip-gap);
+  overflow-x: auto;
+  padding: 0 28px 4px;
+  scroll-padding-left: 28px; /* snapping keeps the first clip on the text margin */
+  scroll-snap-type: x mandatory;
+}
+
+.panel-clips figure {
+  flex: none;
+  width: 78%;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+#panel figcaption {
+  margin-top: 8px;
+}
+
+#panel figcaption b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.panel-clip {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sheet);
+  background: var(--shade);
+}
+
+/* Facts: a small label on the left, text on the right, a hairline between rows. */
+.panel-rows {
+  margin: 18px 0 0;
+  padding: 0 28px;
+}
+
+.panel-rows > div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.panel-rows dt {
+  padding-top: 3px;
+}
+
+.panel-rows dd {
+  margin: 0;
+}
+
+/* A fact that is a list: one item per line, a dash in front. */
+.panel-rows ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: '- ';
+}
+
+.panel-rows li + li {
+  margin-top: 6px;
+}
+
+/* A fact that is several paragraphs. */
+.panel-rows dd p {
+  margin: 0;
+}
+
+.panel-rows dd p + p {
+  margin-top: 10px;
+}
+
+#panel h3 {
+  margin: 36px 28px 12px;
+}
+
+/* A clip is a video; it keeps its own proportions, upright or wide. */
+video.panel-clip {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: var(--clip-height);
+  aspect-ratio: auto;
+  border: 1px solid var(--hair); /* most clips are as pale as the panel; the hairline gives them an edge */
+  cursor: zoom-in;
+}
+
+/* A clip, large: the whole window, flat, with the cross to get back. */
+#viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--edge);
+  border: 0;
+  box-sizing: border-box;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+#viewer[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 12px;
+}
+
+#viewer::backdrop {
+  background: var(--ground);
+}
+
+#viewer-video {
+  max-width: 100%;
+  max-height: 100%;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-sheet);
+  background: var(--shade);
+}
+
+#viewer-name {
+  margin: 0;
+  color: var(--muted);
+  font: 400 12px/18px var(--font-mono);
+  text-transform: lowercase;
+}
+
+#viewer-close {
+  position: absolute;
+  top: var(--edge);
+  right: var(--edge);
+  cursor: pointer;
+}
+
+.panel-clips figure:has(video),
+.clip-stack {
+  width: auto;
+  max-width: 88%;
+}
+
+/* Two wide clips on top of each other: together, names included, as tall as one upright clip.
+   A wide clip without a partner is in a stack too, so all wide clips are one size. */
+.clip-stack {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--clip-gap);
+  scroll-snap-align: start;
+}
+
+.panel-clips .clip-stack figure {
+  max-width: 100%;
+  scroll-snap-align: none;
+}
+
+.clip-stack video.panel-clip {
+  /* Less 1px: two clips have two hairline edges more than one. */
+  max-height: calc((var(--clip-height) - var(--clip-caption) - var(--clip-gap)) / 2 - 1px);
+}
+
+/* Releases: each a video, a date and a few sentences. */
+.panel-releases {
+  display: grid;
+  gap: 28px;
+  padding: 0 28px 40px;
+}
+
+.panel-releases p {
+  margin: 6px 0 0;
+}
+
+/* A release's clips sit on the same margin as everything else; the row reaches the panel's
+   edges so the next clip can peek in. */
+.panel-releases {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.panel-releases p {
+  margin-left: 28px;
+  margin-right: 28px;
+}
+
+/* Leaving a sticker: six stamps to choose from, a note and the button. */
+.stamp-options {
+  display: grid;
+  gap: 4px;
+  margin: 0 28px;
+  padding: 0;
+  border: 0;
+}
+
+.stamp-options legend,
+.panel-note {
+  padding: 0;
+  color: var(--muted);
+  font: 400 12px/18px var(--font-mono);
+}
+
+.stamp-options legend {
+  margin-bottom: 8px;
+}
+
+.stamp-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  padding: 2px 0;
+  font: 400 15px/1.3 var(--font-mono);
+  cursor: pointer;
+}
+
+.stamp-option:hover {
+  color: var(--accent);
+}
+
+.stamp-option input {
+  position: absolute;
+  opacity: 0;
+}
+
+.stamp-option .tag {
+  font-size: 15px;
+}
+
+.panel-note {
+  margin: 16px 28px 0;
+}
+
+.panel-actions {
+  padding: 22px 28px 32px;
+}
+
+/* ---------- Sticker button (stickers): a round badge with turning text, cut with
+   combined-pill's scalloped edge and stuck on a little crooked. Colours as in combined: white
+   with an ink hairline (the ink scallop under a white one, 1px smaller), pink on hover. ---------- */
+#sticker-action {
+  left: 26px;
+  right: auto;
+  bottom: 64px;
+  width: 116px;
+  height: 116px;
+  place-items: center;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  rotate: -8deg;
+  isolation: isolate;
+  transition: scale 150ms ease-out;
+}
+
+#sticker-action::before,
+#sticker-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor; /* the 1px outline, in the badge's ink */
+  -webkit-mask: var(--scallop) center / 100% 100% no-repeat;
+  mask: var(--scallop) center / 100% 100% no-repeat;
+}
+
+#sticker-action::after {
+  inset: 1px;
+  background: var(--sheet);
+}
+
+#sticker-action > * {
+  grid-area: 1 / 1;
+}
+
+.sticker-ring {
+  display: block;
+  width: 112px;
+  height: 112px;
+  font: 700 10.5px var(--font-mono);
+  text-transform: lowercase;
+}
+
+/* The ring already says it; keep the words for screen readers only. */
+.sticker-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sticker-roll {
+  width: 54px;
+  font: 400 9.5px/1.15 var(--font-mono);
+  text-align: center;
+}
+
+.sticker-count {
+  display: block;
+  font: italic 500 24px/1 var(--font-display);
+}
+
+/* Hover: an object grows, and its ink turns pink. */
+#sticker-action:hover {
+  color: var(--accent);
+  scale: 1.08;
+}
+
+/* Armed: pink until a place is chosen, and the map shows a sticker for a cursor. */
+#sticker-action[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+html[data-placing='on'] .maplibregl-canvas-container.maplibregl-interactive {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' stroke='%2317171a' stroke-width='4' d='M94 50A14 14 0 0 1 88 72A14 14 0 0 1 72 88A14 14 0 0 1 50 94A14 14 0 0 1 28 88A14 14 0 0 1 12 72A14 14 0 0 1 6 50A14 14 0 0 1 12 28A14 14 0 0 1 28 12A14 14 0 0 1 50 6A14 14 0 0 1 72 12A14 14 0 0 1 88 28A14 14 0 0 1 94 50z'/%3E%3Cpath stroke='%23ff3ea5' stroke-width='7' d='M50 30v40M30 50h40'/%3E%3C/svg%3E")
+      15 15,
+    crosshair;
+}
+
+/* Tag: a small ink pill for a short remark. First use: what a visitor sticker means, on hover. */
+.tag {
+  padding: 4px 10px 3px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--ground);
+  font: 400 11px/1.3 var(--font-mono);
+  text-transform: lowercase;
+}
+
+/* ---------- Marquee: the base.css default; font and colours come from the label tokens ---------- */
+#marquee {
+  text-transform: lowercase;
+}
+
+/* ---------- Attribution: small print above the marquee ---------- */
+.maplibregl-ctrl-bottom-right,
+.maplibregl-ctrl-bottom-left {
+  bottom: 24px;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-ctrl {
+  background: none;
+  font: 400 10px/1.4 var(--font-mono);
+  color: var(--muted);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--muted);
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+  :root {
+    --edge: 14px;
+  }
+
+  /* Header: journal's phone behaviour */
+  #site-header {
+    top: 12px;
+    left: 14px;
+    right: 14px;
+  }
+
+  .site-name {
+    position: static;
+    display: block;
+    translate: none;
+    max-width: max(52%, calc(20ch + 24px));
+    margin-bottom: 14px;
+  }
+
+  .site-statement {
+    font-size: 8.6vw;
+    line-height: 0.92;
+    text-indent: 0;
+    word-spacing: 0.18em;
+  }
+
+  /* Labels closer to their points */
+  .pin[data-pin='the-family-table'] {
+    --tx: 96px;
+    --ty: 50px;
+  }
+
+  .pin[data-pin='community-sauna'] {
+    --tx: -100px;
+    --ty: 36px;
+  }
+
+  .pin[data-pin='catcalls-of-amsterdam'] {
+    --tx: 118px; /* the fatter label is wider */
+    --ty: 62px;
+  }
+
+  html[data-menu='open'] {
+    --menu-inset: 28px;
+  }
+
+  /* Full screen, with the heading fixed at the top */
+  #panel {
+    border-left: 0;
+  }
+
+  /* Compact: a sheet over the lower part, so the map above it stays in view. */
+  #panel[data-size='compact'] {
+    top: auto;
+    max-height: 58%;
+    border-top: var(--panel-border);
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  }
+
+  .stamp-options,
+  .panel-note {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+
+  .panel-actions {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .panel-head {
+    padding-left: 20px;
+  }
+
+  .panel-meta,
+  .panel-lead,
+  #panel h3 {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+
+  .panel-clips,
+  .panel-rows {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .panel-releases p {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+
+  .panel-clips {
+    scroll-padding-left: 20px;
+  }
+
+  .panel-rows > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  #sticker-action {
+    left: 12px;
+    bottom: 104px;
+    width: 92px;
+    height: 92px;
+  }
+
+  .sticker-ring {
+    width: 90px;
+    height: 90px;
+  }
+
+  .sticker-roll {
+    width: 46px;
+    font-size: 8px;
+  }
+
+  .sticker-count {
+    font-size: 19px;
+  }
+
+  body:has(#panel:not([hidden])) #sticker-action {
+    display: none;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyclist,
+  .cyclist::before {
+    animation: none;
+  }
+
+  .pin-label,
+  .site-name,
+  .cyclist,
+  .button,
+  #sticker-action {
+    transition: none;
+  }
+}

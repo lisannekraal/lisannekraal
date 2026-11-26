@@ -1,0 +1,76 @@
+[
+  {
+    "id": "the-family-table",
+    "title": "The Family Table",
+    "area": "pilot in Amsterdam",
+    "status": "live",
+    "year": "2026",
+    "coordinates": [4.8936, 52.3708],
+    "url": "https://the-familytable.com",
+    "placeholder": true,
+    "video": "the-familytable",
+    "lead": "A marketplace for paid, home-cooked meals at other families’ homes",
+    "goal": "Parents know how stressful eating out as a family can be. With The Family Table this is solved and you get to meet other families as well.",
+    "description": "A new way for families to eat out: home-cooked meals at other families’ homes, booked and paid on The Family Table platform. This means dining while kids play and parents connect. Through the platform, hosts and guests are brought together.",
+    "features": [
+      "Host onboarding wizard with publishing gates",
+      "Calendar management with bulk-event creation",
+      "Map-based search with filters, host locations shown as an approximate zone",
+      "Booking requests with automatic expiry and reminders, plus guest–host messaging",
+      "Stripe payments with card holds, iDEAL, tiered cancellation and discount codes",
+      "Double-blind two-way reviews",
+      "Admin: user and photo moderation"
+    ],
+    "infrastructure": "Next.js with TypeScript app, MariaDB database, external images on Scaleway, payments with Stripe, emailing with Brevo.",
+    "notes": "Launched July '26. Now in its 4th release.",
+    "releases": {
+      "1": "Host registration, onboarding and table creation.",
+      "2": "Full platform launch: table search, bookings and messaging.",
+      "3": "Table requests: allow open requests for booking outside offered dates."
+    }
+  },
+  {
+    "id": "community-sauna",
+    "title": "Buurtsauna Löyly",
+    "area": "Amsterdam Noord",
+    "status": "in development",
+    "year": "2026",
+    "coordinates": [4.9069, 52.3839],
+    "url": "https://buurtsaunaloyly.nl",
+    "placeholder": true,
+    "video": "sauna-loyly",
+    "lead": "A booking and management system for a local community sauna",
+    "goal": "Reinforce a community initiative by developing digital tools to run smooth operations.",
+    "description": "Löyly is started by community members that transformed a container into a sauna. This application helps the community by providing the means to manage the sauna schedule and bookings, as well as a payment system for the sessions and subscriptions.",
+    "features": [
+      "Membership lifecycle management: subscriptions, punch cards, free/trial plans and plan versioning",
+      "Membership management: queued plan transitions, grace periods and cancellations",
+      "Slot booking with capacity management, checkins and credit validation",
+      "Mollie payment integration with recurring billing and forward reservation support",
+      "Admin: schedule management, week templates, member oversight"
+    ],
+    "infrastructure": "Next.js with TypeScript app, MariaDB database, payments with Mollie.",
+    "notes": "In development and soon to be released."
+  },
+  {
+    "id": "catcalls-of-amsterdam",
+    "title": "Catcalls of Amsterdam",
+    "area": "Amsterdam",
+    "status": "past",
+    "year": "2021",
+    "coordinates": [4.8822, 52.3636],
+    "url": "https://github.com/lisannekraal/catcall",
+    "placeholder": true,
+    "lead": "Report, manage and visualize instances of street harassment.",
+    "goal": "Support a worldwide network of volunteers chalking back as a means of activism against street harassment. And use their existing data to show the magnitude of the issue.",
+    "description": "This project was made for @CatcallsofAms, a local Instagram-based initiative, part of a global 'chalk back' movement. In over 150 cities worldwide, young girls are fighting street harassment by literally chalking catcalls on the sidewalk and raise awareness. This project aimed to be a tool to gather, manage and visualize the data being reported to these local initiatives.",
+    "features": [
+      "Public report form for mapping street harassment incidents",
+      "Moderator accounts with separate authorization levels to moderate and manage incoming reports",
+      "Map visualization",
+      "Linking individual reports to Instagram post of chalked catcall"
+    ],
+    "infrastructure": "React app, GraphQL API on Node.js with Apollo, MongoDB database, Mapbox mapping",
+    "notes": "Pilot project for @CatcallsofAms. Not active."
+  }
+]

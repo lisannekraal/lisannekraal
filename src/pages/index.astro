@@ -1,0 +1,45 @@
+---
+import Menu from '../components/Menu.astro';
+import Panel from '../components/Panel.astro';
+import StickerBadge from '../components/StickerBadge.astro';
+
+const title = 'lisan, full-stack platform developer';
+const description = 'Building digital infrastructure for communities';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <div id="map"></div>
+    <div class="texture" aria-hidden="true"></div>
+    <!-- Page furniture with placeholder content. style.css places, restyles or hides each piece. -->
+    <header id="site-header">
+      <button class="site-name" type="button" data-open="about">{title}</button>
+      <p class="site-statement">{description}</p>
+    </header>
+    <!-- Hidden unless style.css puts the menu behind a button; sets <html data-menu="open | closed">. -->
+    <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">menu</button>
+    <Menu />
+    <!-- The projects as a plain list; hidden unless style.css shows it. Filled by src/map/pins.ts. -->
+    <ul id="project-index" aria-label="Projects"></ul>
+    <StickerBadge />
+    <div id="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>214 stickers on the map * 38623 visitors * latest blog: Lorem Ipsum * community sauna launches Dec 2026 * Lisan is looking for new projects</span>
+        <span>214 stickers on the map * 38623 visitors * latest blog: Lorem Ipsum * community sauna launches Dec 2026 * Lisan is looking for new projects</span>
+      </div>
+    </div>
+    <Panel />
+    <script>
+      import '../map/main.ts';
+    </script>
+  </body>
+</html>

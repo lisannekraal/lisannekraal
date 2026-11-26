@@ -1,0 +1,15 @@
+{
+  "buildsUrl": "https://build.protomaps.com",
+  "dir": "public/tiles",
+  "publicPath": "/tiles",
+  "world": {
+    "file": "world.pmtiles",
+    "maxzoom": 6
+  },
+  "detail": {
+    "file": "detail.pmtiles",
+    "name": "Amsterdam",
+    "bbox": [4.72, 52.27, 5.08, 52.44],
+    "maxzoom": 15
+  }
+}

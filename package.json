@@ -1,0 +1,28 @@
+{
+  "name": "lisannekraal",
+  "private": true,
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node ./dist/server/entry.mjs",
+    "tiles": "node scripts/fetch-tiles.mjs",
+    "route": "node scripts/fetch-route.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.13",
+    "@fontsource/courier-prime": "^5.3.0",
+    "astro": "^7.4.12",
+    "maplibre-gl": "^6.18.0",
+    "pmtiles": "^4.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/geojson": "^7946.0.16",
+    "typescript": "^6.0.3"
+  }
+}

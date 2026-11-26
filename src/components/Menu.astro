@@ -1,0 +1,22 @@
+---
+import pins from '../data/pins.json';
+---
+
+<nav id="menu" aria-label="Site">
+  <a href="/" aria-current="page">map</a>
+  {
+    pins.map((pin, i) => (
+      <a href={`#${pin.id}`} class:list={['menu-sub', { 'menu-sub-last': i === pins.length - 1 }]} data-open={pin.id}>
+        {pin.title}
+      </a>
+    ))
+  }
+  <a href="/notes">notes</a>
+  <a href="#about" data-open="about">about</a>
+</nav>
+<div class="menu-contact">
+  <p class="menu-contact-title">contact</p>
+  <a href="#" data-mail>email</a>
+  <a href="https://www.linkedin.com/in/lisanne-kraal-75885169/" target="_blank" rel="noopener">linkedin</a>
+  <a href="https://github.com/lisannekraal" target="_blank" rel="noopener">github</a>
+</div>
