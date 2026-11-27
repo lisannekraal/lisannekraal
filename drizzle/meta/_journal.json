@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1795784829310,
+      "tag": "0000_petite_lila_cheney",
+      "breakpoints": true
+    }
+  ]
+}

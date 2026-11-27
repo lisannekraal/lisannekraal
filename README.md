@@ -22,19 +22,3 @@ I build platforms that help people organise around what they share, like a marke
 ## Contact
 
 Open to new projects. Find me at [lisannekraal.com](https://lisannekraal.com).
-
----
-
-## About this repo
-
-This is the source of my personal site: a MapLibre globe on self-hosted Protomaps tiles, built with Astro, with my projects as pins on the map.
-
-Needs Node 22+ and the `pmtiles` CLI (`brew install pmtiles`).
-
-```sh
-npm install
-npm run tiles   # downloads the two tile files into public/tiles/ (about 85 MB, not in git)
-npm run dev     # http://localhost:4321
-```
-
-Map data © OpenStreetMap contributors, tiles by Protomaps.

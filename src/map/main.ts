@@ -11,11 +11,14 @@ import { addPins } from './pins';
 import { addPlacing } from './placing';
 import { addStickers } from './stickers';
 import { colour } from './tokens';
+import { addVisitCount } from './visits';
 import mapStyleFile from './map-style.json';
 
 const START = { center: [4.9, 52.373] as [number, number], zoom: 12 };
 const ATTRIBUTION =
   '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>';
+
+addVisitCount();
 
 setWorkerUrl(workerUrl);
 addProtocol('pmtiles', new Protocol().tile);
