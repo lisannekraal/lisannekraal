@@ -1,17 +1,14 @@
 import { Marker, type MapLibreMap } from 'maplibre-gl';
 import { projectContent, projects, type Pin } from './content';
 import { node } from './helpers';
-import { openPanel, panelCover } from './panel';
+import { openPanel, showBeside, uncover } from './panel';
 
 export function addPins(map: MapLibreMap) {
   const index = document.getElementById('project-index')!;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const open = (pin: Pin, from: HTMLElement) => {
-    openPanel({ label: pin.title, pin: pin.id, status: pin.status }, projectContent(pin), from, () =>
-      map.easeTo({ padding: { right: 0, bottom: 0 }, duration: calm.matches ? 0 : 500 }),
-    );
-    map.easeTo({ center: pin.coordinates as [number, number], padding: panelCover(), duration: calm.matches ? 0 : 500 });
+    openPanel({ label: pin.title, pin: pin.id, status: pin.status }, projectContent(pin), from, () => uncover(map));
+    showBeside(map, { center: pin.coordinates as [number, number] });
   };
 
   for (const pin of projects) {

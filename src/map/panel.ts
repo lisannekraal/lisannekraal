@@ -1,5 +1,7 @@
 /** The one panel on the page. Pins, the cyclist and the sticker badge fill it with their own content. */
 
+import type { MapLibreMap } from 'maplibre-gl';
+
 const panel = document.getElementById('panel')!;
 const label = document.getElementById('panel-label')!;
 const content = document.getElementById('panel-content')!;
@@ -114,10 +116,25 @@ export function closePanel(restoreFocus = true) {
   if (restoreFocus && openedByKeyboard) opener?.focus();
 }
 
-export function panelCover() {
+/** How long the map takes to move beside the panel and back, in ms. */
+const MOVE_MS = 900;
+const moveDuration = () => (calm.matches ? 0 : MOVE_MS);
+
+/** The part of the map the open panel hides, or nothing when it hides all of it (mobile) */
+function panelCover() {
   if (panel.offsetWidth < window.innerWidth) return { right: panel.offsetWidth, bottom: 0 };
   if (panel.offsetHeight < window.innerHeight) return { right: 0, bottom: panel.offsetHeight };
-  return { right: 0, bottom: 0 };
+}
+
+/** Moves the map so the spot sits in the part the panel leaves free. A panel over the whole map leaves it where it is. */
+export function showBeside(map: MapLibreMap, spot: { center: [number, number]; zoom?: number }) {
+  const padding = panelCover();
+  if (padding) map.easeTo({ ...spot, padding, duration: moveDuration() });
+}
+
+/** Gives the map back the room the panel took. */
+export function uncover(map: MapLibreMap) {
+  map.easeTo({ padding: { right: 0, bottom: 0 }, duration: moveDuration() });
 }
 
 closeButton.addEventListener('click', () => closePanel());

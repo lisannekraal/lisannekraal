@@ -1,7 +1,7 @@
 import type { MapLibreMap } from 'maplibre-gl';
 import stamps from '../data/stamps.json';
 import { node } from './helpers';
-import { closePanel, openPanel, panelCover } from './panel';
+import { closePanel, openPanel, showBeside, uncover } from './panel';
 import { drawStamp, putSticker, removeSticker } from './stickers';
 
 // mock behavior for now
@@ -12,8 +12,6 @@ const PLACING_ZOOM = 15;
 export function addPlacing(map: MapLibreMap) {
   const badge = document.getElementById('sticker-action')!;
   const roll = badge.querySelector('.sticker-roll')!;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const ease = () => (calm.matches ? 0 : 500);
 
   let left = ROLL;
   let armed = false;
@@ -59,10 +57,10 @@ export function addPlacing(map: MapLibreMap) {
         if (!kept) removeSticker(map, placed.id);
         draft = undefined;
         setArmed(false);
-        map.easeTo({ padding: { right: 0, bottom: 0 }, duration: ease() });
+        uncover(map);
       });
     }
-    map.easeTo({ center: coordinates, zoom: Math.max(map.getZoom(), PLACING_ZOOM), padding: panelCover(), duration: ease() });
+    showBeside(map, { center: coordinates, zoom: Math.max(map.getZoom(), PLACING_ZOOM) });
   });
 
   setArmed(false);
