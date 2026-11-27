@@ -29,7 +29,7 @@
    up to 12. Nothing else is tilted.
    Movement: the cyclist, the marquee and the badge's ring. All stop under reduced motion.
 
-   Colours read by the map itself (--sticker-dot, --route-line, --stamp-*) must be hex, rgb()
+   Colours read by the map itself (--sticker-dot, --route-line, --sticker-design-*) must be hex, rgb()
    or hsl(). Screenshots of the directions this grew out of are in docs/earlier-designs/. */
 :root {
   color-scheme: light dark; /* dark mode follows the device setting */
@@ -118,7 +118,7 @@
   /* Visitor stickers: tiny dots until zoomed well in, then small copies of the sticker badge */
   --sticker-switch-zoom: 13;
   --sticker-dot-scale: 0.7;
-  --stamp-scale: 1;
+  --sticker-design-scale: 1;
   --sticker-dot: var(--mid);
 }
 
@@ -137,7 +137,7 @@ html[data-zoom='far'] .pin:focus-visible,
 .button:focus-visible,
 video.panel-clip:focus-visible,
 #viewer-close:focus-visible,
-.stamp-option:has(input:focus-visible) {
+.sticker-option:has(input:focus-visible) {
   outline: var(--ring);
   outline-offset: 3px;
 }
@@ -904,8 +904,8 @@ video.panel-clip {
   margin-right: 28px;
 }
 
-/* Leaving a sticker: six stamps to choose from, a note and the button. */
-.stamp-options {
+/* Leaving a sticker: six designs to choose from, a note and the button. */
+.sticker-options {
   display: grid;
   gap: 4px;
   margin: 0 28px;
@@ -913,18 +913,18 @@ video.panel-clip {
   border: 0;
 }
 
-.stamp-options legend,
+.sticker-options legend,
 .panel-note {
   padding: 0;
   color: var(--muted);
   font: 400 12px/18px var(--font-mono);
 }
 
-.stamp-options legend {
+.sticker-options legend {
   margin-bottom: 8px;
 }
 
-.stamp-option {
+.sticker-option {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -934,16 +934,16 @@ video.panel-clip {
   cursor: pointer;
 }
 
-.stamp-option:hover {
+.sticker-option:hover {
   color: var(--accent);
 }
 
-.stamp-option input {
+.sticker-option input {
   position: absolute;
   opacity: 0;
 }
 
-.stamp-option .tag {
+.sticker-option .tag {
   font-size: 15px;
 }
 
@@ -1140,7 +1140,7 @@ html[data-placing='on'] .maplibregl-canvas-container.maplibregl-interactive {
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   }
 
-  .stamp-options,
+  .sticker-options,
   .panel-note {
     margin-left: 20px;
     margin-right: 20px;

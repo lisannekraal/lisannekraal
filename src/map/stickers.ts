@@ -1,15 +1,15 @@
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoJSONSource, MapLibreMap } from 'maplibre-gl';
-import stamps from '../data/stamps.json';
+import designs from '../data/sticker-designs.json';
 import { node } from './helpers';
 import { colour, token } from './tokens';
 
 // mock stickers
 const SEED = 20261116;
 const COUNT = 200;
-/** Below this zoom stickers are dots, from it on they are stamps. style.css may override it. */
+/** Below this zoom stickers are dots, from it on they show their design. style.css may override it. */
 const DEFAULT_SWITCH_ZOOM = 5;
-const STAMP_SIZE = 34;
+const DESIGN_SIZE = 34;
 const SPREAD_DEGREES = 0.3;
 
 const HOME: [number, number] = [4.9, 52.37];
@@ -41,15 +41,15 @@ export function generateStickers(): FeatureCollection<Point> {
     return {
       type: 'Feature' as const,
       id,
-      properties: { stamp: stamps[Math.floor(random() * stamps.length)].id, tilt: Math.round(random() * 24 - 12) },
+      properties: { design: designs[Math.floor(random() * designs.length)].id, tilt: Math.round(random() * 24 - 12) },
       geometry: { type: 'Point' as const, coordinates: [lng + jitter(), lat + jitter()] },
     };
   });
   return { type: 'FeatureCollection', features };
 }
 
-/** Outline of a stamp*/
-function stampPath(ctx: CanvasRenderingContext2D, size: number, inset: number) {
+/** Scalloped outline a design is drawn in */
+function designPath(ctx: CanvasRenderingContext2D, size: number, inset: number) {
   const scallops = 12;
   const half = Math.PI / scallops;
   const middle = size / 2;
@@ -64,26 +64,26 @@ function stampPath(ctx: CanvasRenderingContext2D, size: number, inset: number) {
   ctx.closePath();
 }
 
-const stampFont = (px: number) => `italic 500 ${px}px ${token('--font-display')}`;
+const designFont = (px: number) => `italic 500 ${px}px ${token('--font-display')}`;
 
-const stampFontReady = () => document.fonts.load(stampFont(16));
+const designFontReady = () => document.fonts.load(designFont(16));
 
-export function drawStamp(stamp: (typeof stamps)[number]) {
+export function drawDesign(design: (typeof designs)[number]) {
   const scale = 3; // drawn large, so the small scallops stay round
-  const size = STAMP_SIZE * scale;
+  const size = DESIGN_SIZE * scale;
   const canvas = node('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-  stampPath(ctx, size, scale);
+  designPath(ctx, size, scale);
   ctx.fillStyle = colour('--sheet');
   ctx.fill();
   ctx.lineWidth = scale * 0.75; // a hairline, as on the badge
   ctx.strokeStyle = ctx.fillStyle = colour('--ink');
   ctx.stroke();
-  ctx.font = stampFont(size * 0.46);
+  ctx.font = designFont(size * 0.46);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const initials = stamp.label.split(' ').map((word) => word[0]).join('').slice(0, 2);
+  const initials = design.label.split(' ').map((word) => word[0]).join('').slice(0, 2);
   ctx.fillText(initials, size / 2, size / 2 + scale);
   return { image: ctx.getImageData(0, 0, size, size), pixelRatio: scale };
 }
@@ -97,10 +97,10 @@ function addStickerTip(map: MapLibreMap, layers: string[]) {
   const tip = node('div', 'sticker-tip tag');
   tip.hidden = true;
   map.getContainer().append(tip);
-  const labels = new Map(stamps.map((stamp) => [stamp.id, stamp.label]));
+  const labels = new Map(designs.map((design) => [design.id, design.label]));
 
   map.on('mousemove', layers, (event) => {
-    tip.textContent = labels.get(event.features?.[0]?.properties.stamp) ?? '';
+    tip.textContent = labels.get(event.features?.[0]?.properties.design) ?? '';
     tip.style.left = `${event.point.x}px`;
     tip.style.top = `${event.point.y}px`;
     tip.hidden = false;
@@ -114,17 +114,17 @@ let collection: FeatureCollection<Point> = { type: 'FeatureCollection', features
 
 const redraw = (map: MapLibreMap) => (map.getSource('stickers') as GeoJSONSource | undefined)?.setData(collection);
 
-export function putSticker(map: MapLibreMap, sticker: { id?: number; coordinates: [number, number]; stamp: string }) {
+export function putSticker(map: MapLibreMap, sticker: { id?: number; coordinates: [number, number]; design: string }) {
   const id = sticker.id ?? Math.max(-1, ...collection.features.map((feature) => Number(feature.id))) + 1;
   const existing = collection.features.find((feature) => feature.id === id);
   if (existing) {
     existing.geometry.coordinates = sticker.coordinates;
-    existing.properties = { ...existing.properties, stamp: sticker.stamp };
+    existing.properties = { ...existing.properties, design: sticker.design };
   } else {
     collection.features.push({
       type: 'Feature',
       id,
-      properties: { stamp: sticker.stamp, tilt: Math.round(Math.random() * 24 - 12) },
+      properties: { design: sticker.design, tilt: Math.round(Math.random() * 24 - 12) },
       geometry: { type: 'Point', coordinates: sticker.coordinates },
     });
   }
@@ -137,17 +137,17 @@ export function removeSticker(map: MapLibreMap, id: number) {
   redraw(map);
 }
 
-// One source, two layers: dots when zoomed out, stamps when zoomed in.
+// One source, two layers: dots when zoomed out, drawn designs when zoomed in.
 export async function addStickers(map: MapLibreMap) {
-  // style.css may move the dot-to-stamp switch and scale dots and stamps.
+  // style.css may move the dot-to-design switch and scale both.
   const SWITCH_ZOOM = numberToken('--sticker-switch-zoom', DEFAULT_SWITCH_ZOOM);
   const dotScale = numberToken('--sticker-dot-scale', 1);
-  const stampScale = numberToken('--stamp-scale', 1);
+  const designScale = numberToken('--sticker-design-scale', 1);
 
-  await stampFontReady();
-  for (const stamp of stamps) {
-    const { image, pixelRatio } = drawStamp(stamp);
-    map.addImage(`stamp-${stamp.id}`, image, { pixelRatio });
+  await designFontReady();
+  for (const design of designs) {
+    const { image, pixelRatio } = drawDesign(design);
+    map.addImage(`design-${design.id}`, image, { pixelRatio });
   }
 
   collection = generateStickers();
@@ -165,17 +165,17 @@ export async function addStickers(map: MapLibreMap) {
   });
 
   map.addLayer({
-    id: 'sticker-stamps',
+    id: 'sticker-designs',
     type: 'symbol',
     source: 'stickers',
     minzoom: SWITCH_ZOOM,
     layout: {
-      'icon-image': ['concat', 'stamp-', ['get', 'stamp']],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], SWITCH_ZOOM, 0.6 * stampScale, SWITCH_ZOOM + 2, stampScale],
+      'icon-image': ['concat', 'design-', ['get', 'design']],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], SWITCH_ZOOM, 0.6 * designScale, SWITCH_ZOOM + 2, designScale],
       'icon-rotate': ['get', 'tilt'],
       'icon-allow-overlap': true,
     },
   });
 
-  addStickerTip(map, ['sticker-dots', 'sticker-stamps']);
+  addStickerTip(map, ['sticker-dots', 'sticker-designs']);
 }

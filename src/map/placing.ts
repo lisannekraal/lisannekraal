@@ -1,8 +1,8 @@
 import type { MapLibreMap } from 'maplibre-gl';
-import stamps from '../data/stamps.json';
+import designs from '../data/sticker-designs.json';
 import { node } from './helpers';
 import { closePanel, openPanel, showBeside, uncover } from './panel';
-import { drawStamp, putSticker, removeSticker } from './stickers';
+import { drawDesign, putSticker, removeSticker } from './stickers';
 
 // mock behavior for now
 const ROLL = 10;
@@ -15,7 +15,7 @@ export function addPlacing(map: MapLibreMap) {
 
   let left = ROLL;
   let armed = false;
-  let draft: { id: number; stamp: string; coordinates: [number, number] } | undefined;
+  let draft: { id: number; design: string; coordinates: [number, number] } | undefined;
 
   const setArmed = (on: boolean) => {
     armed = on;
@@ -38,13 +38,13 @@ export function addPlacing(map: MapLibreMap) {
       draft.coordinates = coordinates;
       putSticker(map, draft);
     } else {
-      const stamp = stamps[0].id;
-      const placed = { id: putSticker(map, { coordinates, stamp }), stamp, coordinates };
+      const design = designs[0].id;
+      const placed = { id: putSticker(map, { coordinates, design }), design, coordinates };
       draft = placed;
       let kept = false;
-      const form = stampForm(
+      const form = designForm(
         (chosen) => {
-          placed.stamp = chosen;
+          placed.design = chosen;
           putSticker(map, placed);
         },
         () => {
@@ -66,25 +66,25 @@ export function addPlacing(map: MapLibreMap) {
   setArmed(false);
 }
 
-function stampForm(onChoose: (stamp: string) => void, onSubmit: () => void): Node[] {
-  const options = stamps.map((stamp, i) => {
+function designForm(onChoose: (design: string) => void, onSubmit: () => void): Node[] {
+  const options = designs.map((design, i) => {
     const input = node('input');
     input.type = 'radio';
-    input.name = 'stamp';
-    input.value = stamp.id;
+    input.name = 'design';
+    input.value = design.id;
     input.checked = i === 0;
 
-    const { image, pixelRatio } = drawStamp(stamp);
+    const { image, pixelRatio } = drawDesign(design);
     const picture = node('canvas');
     picture.width = image.width;
     picture.height = image.height;
     picture.style.width = `${image.width / pixelRatio}px`;
     picture.getContext('2d')!.putImageData(image, 0, 0);
 
-    return node('label', 'stamp-option', input, picture, node('span', i === 0 ? 'tag' : '', stamp.label));
+    return node('label', 'sticker-option', input, picture, node('span', i === 0 ? 'tag' : '', design.label));
   });
 
-  const choices = node('fieldset', 'stamp-options', node('legend', '', 'what will your sticker say?'), ...options);
+  const choices = node('fieldset', 'sticker-options', node('legend', '', 'what will your sticker say?'), ...options);
   choices.addEventListener('change', (event) => {
     const chosen = event.target as HTMLInputElement;
     for (const option of options) option.lastElementChild!.className = option.contains(chosen) ? 'tag' : '';
