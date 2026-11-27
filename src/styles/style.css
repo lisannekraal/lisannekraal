@@ -1070,6 +1070,11 @@ html[data-placing='on'] .maplibregl-canvas-container.maplibregl-interactive {
   color: var(--muted);
 }
 
+/* Compact (narrow screens): the text line matches the 20px box, so it centres on the 24px info icon. */
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  line-height: 20px;
+}
+
 .maplibregl-ctrl-attrib a {
   color: var(--muted);
 }

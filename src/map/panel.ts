@@ -138,6 +138,17 @@ export function uncover(map: MapLibreMap) {
 }
 
 closeButton.addEventListener('click', () => closePanel());
+
+//close
+document.addEventListener(
+  'click',
+  (event) => {
+    const target = event.target as Node;
+    if (panel.dataset.size === 'compact' || panel.contains(target) || viewer.contains(target)) return;
+    closePanel(false);
+  },
+  true,
+);
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !viewer.open) closePanel(); // Escape closes the viewer first
 });
