@@ -45,14 +45,28 @@ const inView = new IntersectionObserver(
 
 const viewer = document.getElementById('viewer') as HTMLDialogElement;
 const viewerVideo = document.getElementById('viewer-video') as HTMLVideoElement;
+const viewerImage = document.getElementById('viewer-image') as HTMLImageElement;
+
+function show(kind: 'video' | 'image', name: string) {
+  viewer.dataset.kind = kind;
+  viewer.ariaLabel = name || kind;
+  document.getElementById('viewer-name')!.textContent = name;
+  viewer.showModal();
+}
 
 function watch(video: HTMLVideoElement) {
   playing?.pause();
   viewerVideo.src = video.currentSrc || video.src;
   viewerVideo.poster = video.poster;
-  document.getElementById('viewer-name')!.textContent = video.dataset.name ?? '';
-  viewer.showModal();
+  show('video', video.dataset.name ?? '');
   viewerVideo.play().catch(() => {});
+}
+
+export function viewImage(src: string, name: string, look = '') {
+  viewerImage.src = src;
+  viewerImage.alt = name;
+  viewerImage.className = look;
+  show('image', name);
 }
 
 content.addEventListener('click', (event) => {
@@ -67,7 +81,7 @@ content.addEventListener('keydown', (event) => {
 });
 document.getElementById('viewer-close')!.addEventListener('click', () => viewer.close());
 viewer.addEventListener('click', (event) => {
-  if (event.target === viewer) viewer.close(); // beside the video
+  if (event.target === viewer) viewer.close(); // beside what is shown
 });
 viewer.addEventListener('close', () => {
   viewerVideo.pause();

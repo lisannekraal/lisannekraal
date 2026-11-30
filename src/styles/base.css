@@ -208,6 +208,19 @@ body {
   display: none;
 }
 
+.sticker-over {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -50%;
+  rotate: var(--tilt, 0deg);
+  pointer-events: none;
+}
+
+.sticker-over img {
+  display: block;
+  width: 100%;
+}
+
 #menu a[aria-current] {
   text-decoration: none;
   font-weight: 700;

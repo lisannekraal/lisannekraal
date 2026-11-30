@@ -22,14 +22,16 @@
 
    Case: lowercase for the statement, headings, labels, tags, the menu, captions and the
    marquee; sentence case for running text.
-   Hover: objects grow to 108% in 150ms (labels, the cyclist, buttons, the badge); ink turns
+   Hover: objects grow to 108% in 150ms (labels, the cyclist, buttons, the badge); a sticker,
+   too small to read, grows to --sticker-hover-size in the same time; ink turns
    pink (the badge, the menu and close marks, links); labels, the cyclist and buttons also
    flip to sheet with an ink edge.
    Tilt: project labels and the name label by 1.5 to 2.5 degrees, the badge by 8, stickers by
    up to 12. Nothing else is tilted.
-   Movement: the cyclist, the marquee and the badge's ring. All stop under reduced motion.
+   Movement: the cyclist, the marquee, the badge's ring and a sticker being stuck on. All stop
+   under reduced motion.
 
-   Colours read by the map itself (--sticker-dot, --route-line, --sticker-design-*) must be hex, rgb()
+   Colours read by the map itself (--sticker-dot, --route-line) must be hex, rgb()
    or hsl(). Screenshots of the directions this grew out of are in docs/earlier-designs/. */
 :root {
   color-scheme: light dark; /* dark mode follows the device setting */
@@ -39,7 +41,7 @@
      content (the videos, later photos). In the dark, ink is light, so project labels turn
      light with dark type and stay the highest contrast. The accent is the same in both. */
   --ground: light-dark(#f6f5f0, #1b1b1e); /* page, map land, menu */
-  --sheet: light-dark(#ffffff, #27272b); /* panel, marquee, badge, stickers */
+  --sheet: light-dark(#ffffff, #27272b); /* panel, marquee, badge */
   --shade: light-dark(#ebe9e2, #121214); /* water, video tile, past label */
   --hair: light-dark(#d5d2c8, #3b3b40); /* hairlines, roads */
   --mid: light-dark(#a5a299, #706e68); /* past point, route, sticker dots */
@@ -86,8 +88,8 @@
 
   /* Type. Courier Prime is the functional face: labels, tags, captions, the menu, the
      marquee; regular weight, small. Zodiak is the decorated one: thin (weight 200) for the
-     statement, regular for running text, italic for one-line leads and for the count and
-     initials on stickers. */
+     statement, regular for running text, italic for one-line leads and for the count on
+     the badge. */
   --font-display: 'Zodiak', 'Iowan Old Style', Georgia, serif;
   --font-body: var(--font-display);
   --font-mono: 'Courier Prime', 'Courier New', monospace;
@@ -115,11 +117,11 @@
   --panel-width: min(560px, 100vw);
   --panel-border: 1px solid var(--hair);
 
-  /* Visitor stickers: tiny dots until zoomed well in, then small copies of the sticker badge */
   --sticker-switch-zoom: 13;
   --sticker-dot-scale: 0.7;
   --sticker-design-scale: 1;
   --sticker-dot: var(--mid);
+  --sticker-hover-size: 72px;
 }
 
 /* Focus, everywhere: the same ring at the same distance. */
@@ -832,6 +834,15 @@ video.panel-clip {
   background: var(--ground);
 }
 
+#viewer[data-kind='image'] #viewer-video,
+#viewer[data-kind='video'] #viewer-image {
+  display: none;
+}
+
+#viewer-image {
+  width: min(70vmin, 520px);
+}
+
 #viewer-video {
   max-width: 100%;
   max-height: 100%;
@@ -1043,6 +1054,86 @@ html[data-placing='on'] .maplibregl-canvas-container.maplibregl-interactive {
     crosshair;
 }
 
+.sticker-art {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sticker-option .sticker-art {
+  width: 40px;
+}
+
+html:not([data-placing='on']) .maplibregl-canvas-container.maplibregl-interactive.over-sticker {
+  cursor: zoom-in;
+}
+
+.sticker-lift {
+  width: var(--sticker-hover-size);
+  animation: sticker-lift 150ms ease-out;
+}
+
+.sticker-tip {
+  translate: calc(var(--sticker-hover-size) / 2 + 6px) -50%;
+}
+
+@keyframes sticker-lift {
+  from {
+    scale: var(--from, 0.5);
+  }
+}
+
+@property --stuck {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.sticker-stick {
+  --roll-width: 16%;
+  --roll-duration: 1440ms;
+  --size-while-rolling: 2.2;
+  --press-duration: 360ms;
+  animation:
+    sticker-roll var(--roll-duration) ease-in-out,
+    sticker-press var(--press-duration) ease-in var(--roll-duration) backwards;
+}
+
+@keyframes sticker-roll {
+  from {
+    --stuck: 0;
+  }
+}
+
+@keyframes sticker-press {
+  from {
+    scale: var(--size-while-rolling);
+  }
+}
+
+.sticker-stick img {
+  clip-path: inset(0 calc((1 - var(--stuck)) * 100%) 0 0);
+}
+
+.sticker-stick::after {
+  --roll-start: calc(var(--stuck) * 100%);
+  --roll-end: calc(var(--roll-start) + var(--roll-width));
+  --roll-outline: var(--mid);
+  --sticker-back: var(--sheet);
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    to right,
+    transparent var(--roll-start),
+    var(--roll-outline) 0 calc(var(--roll-start) + 1px),
+    var(--sticker-back) 0 calc(var(--roll-end) - 1px),
+    var(--roll-outline) 0 var(--roll-end),
+    transparent 0
+  );
+}
+
 /* Tag: a small ink pill for a short remark. First use: what a visitor sticker means, on hover. */
 .tag {
   padding: 4px 10px 3px;
@@ -1221,5 +1312,10 @@ html[data-placing='on'] .maplibregl-canvas-container.maplibregl-interactive {
   .button,
   #sticker-action {
     transition: none;
+  }
+
+  .sticker-lift,
+  .sticker-stick {
+    animation: none;
   }
 }

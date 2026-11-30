@@ -1,15 +1,20 @@
-import type { FeatureCollection, Point } from 'geojson';
-import type { GeoJSONSource, MapLibreMap } from 'maplibre-gl';
-import designs from '../data/sticker-designs.json';
+import type { Feature, FeatureCollection, Point } from 'geojson';
+import type { ExpressionSpecification, GeoJSONSource, MapLibreMap } from 'maplibre-gl';
+import { designs, type Design } from './designs';
 import { node } from './helpers';
+import { viewImage } from './panel';
 import { colour, token } from './tokens';
 
 // mock stickers
 const SEED = 20261116;
 const COUNT = 200;
-/** Below this zoom stickers are dots, from it on they show their design. style.css may override it. */
+/** Below this zoom stickers are dots, from it on they show their design. style.css sets it (--sticker-switch-zoom). */
 const DEFAULT_SWITCH_ZOOM = 5;
 const DESIGN_SIZE = 34;
+/** A design starts at this part of its size and reaches full size this many zoom levels on. */
+const SMALL = 0.6;
+const GROW_ZOOMS = 2;
+const MAX_TILT = 12;
 const SPREAD_DEGREES = 0.3;
 
 const HOME: [number, number] = [4.9, 52.37];
@@ -33,7 +38,13 @@ function mulberry32(seed: number) {
   };
 }
 
-export function generateStickers(): FeatureCollection<Point> {
+type Sticker = Feature<Point, { design: string; tilt: number }>;
+
+const designById = new Map(designs.map((design) => [design.id, design]));
+
+const tilt = (random: () => number) => Math.round((random() * 2 - 1) * MAX_TILT);
+
+export function generateStickers(): FeatureCollection<Point, Sticker['properties']> {
   const random = mulberry32(SEED);
   const jitter = () => (random() + random() - 1) * SPREAD_DEGREES;
   const features = Array.from({ length: COUNT }, (_, id) => {
@@ -41,50 +52,27 @@ export function generateStickers(): FeatureCollection<Point> {
     return {
       type: 'Feature' as const,
       id,
-      properties: { design: designs[Math.floor(random() * designs.length)].id, tilt: Math.round(random() * 24 - 12) },
+      properties: { design: designs[Math.floor(random() * designs.length)].id, tilt: tilt(random) },
       geometry: { type: 'Point' as const, coordinates: [lng + jitter(), lat + jitter()] },
     };
   });
   return { type: 'FeatureCollection', features };
 }
 
-/** Scalloped outline a design is drawn in */
-function designPath(ctx: CanvasRenderingContext2D, size: number, inset: number) {
-  const scallops = 12;
-  const half = Math.PI / scallops;
-  const middle = size / 2;
-  const ring = (middle - inset) / (Math.cos(half) + Math.sin(half));
-  const centre = ring * Math.cos(half);
-  const bump = ring * Math.sin(half);
-  ctx.beginPath();
-  for (let i = 0; i < scallops; i++) {
-    const angle = i * 2 * half;
-    ctx.arc(middle + centre * Math.cos(angle), middle + centre * Math.sin(angle), bump, angle - Math.PI / 2, angle + Math.PI / 2);
-  }
-  ctx.closePath();
-}
-
-const designFont = (px: number) => `italic 500 ${px}px ${token('--font-display')}`;
-
-const designFontReady = () => document.fonts.load(designFont(16));
-
-export function drawDesign(design: (typeof designs)[number]) {
-  const scale = 3; // drawn large, so the small scallops stay round
+/** A design's artwork cut to a circle, as an image the map can draw. */
+async function drawDesign(design: Design) {
+  const picture = new Image();
+  picture.src = design.art;
+  await picture.decode();
+  const scale = 3; // drawn large, so it stays sharp on dense screens
   const size = DESIGN_SIZE * scale;
   const canvas = node('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-  designPath(ctx, size, scale);
-  ctx.fillStyle = colour('--sheet');
-  ctx.fill();
-  ctx.lineWidth = scale * 0.75; // a hairline, as on the badge
-  ctx.strokeStyle = ctx.fillStyle = colour('--ink');
-  ctx.stroke();
-  ctx.font = designFont(size * 0.46);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const initials = design.label.split(' ').map((word) => word[0]).join('').slice(0, 2);
-  ctx.fillText(initials, size / 2, size / 2 + scale);
+  ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(picture, 0, 0, size, size);
   return { image: ctx.getImageData(0, 0, size, size), pixelRatio: scale };
 }
 
@@ -93,30 +81,96 @@ function numberToken(name: string, fallback: number) {
   return Number.isFinite(value) ? value : fallback;
 }
 
-function addStickerTip(map: MapLibreMap, layers: string[]) {
+let switchZoom = DEFAULT_SWITCH_ZOOM;
+let designScale = 1;
+
+/** How wide a sticker is drawn at the map's zoom, in px. Matches the icon-size of the designs layer. */
+function shownSize(map: MapLibreMap) {
+  const grown = Math.min(1, Math.max(0, (map.getZoom() - switchZoom) / GROW_ZOOMS));
+  return DESIGN_SIZE * designScale * (SMALL + (1 - SMALL) * grown);
+}
+
+/** A sticker's artwork in an element over its place on the map. It follows the map until dropped. */
+function layOver(map: MapLibreMap, sticker: Sticker, look: string) {
+  const picture = node('img', 'sticker-art');
+  picture.src = designById.get(sticker.properties.design)!.art;
+  picture.alt = '';
+  const piece = node('div', `sticker-over ${look}`, picture);
+  piece.style.setProperty('--tilt', `${sticker.properties.tilt}deg`);
+  const place = () => {
+    const { x, y } = map.project(sticker.geometry.coordinates as [number, number]);
+    piece.style.left = `${x}px`;
+    piece.style.top = `${y}px`;
+  };
+  place();
+  map.on('move', place);
+  map.getContainer().append(piece);
+  const drop = () => {
+    map.off('move', place);
+    piece.remove();
+  };
+  return { piece, drop };
+}
+
+/** 0 for a sticker that is being stuck on, so only the animation shows. */
+const SHOWN_OPACITY: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'sticking'], false], 0, 1];
+
+const isPlacing = () => document.documentElement.dataset.placing === 'on';
+
+/** Over a sticker: it grows and says what it means. Clicked: its artwork, large. */
+function addStickerHover(map: MapLibreMap, layers: string[]) {
   const tip = node('div', 'sticker-tip tag');
   tip.hidden = true;
   map.getContainer().append(tip);
-  const labels = new Map(designs.map((design) => [design.id, design.label]));
+
+  let shown = '';
+  let drop: (() => void) | undefined;
+  const leave = () => {
+    drop?.();
+    drop = undefined;
+    shown = '';
+    tip.hidden = true;
+    map.getCanvasContainer().classList.remove('over-sticker');
+  };
 
   map.on('mousemove', layers, (event) => {
-    tip.textContent = labels.get(event.features?.[0]?.properties.design) ?? '';
-    tip.style.left = `${event.point.x}px`;
-    tip.style.top = `${event.point.y}px`;
+    const sticker = stickerById(event.features?.[0]?.id);
+    if (!sticker) return;
+    const key = JSON.stringify([sticker.id, sticker.properties.design, sticker.geometry.coordinates]);
+    if (key !== shown) {
+      leave();
+      shown = key;
+      const lifted = layOver(map, sticker, 'sticker-lift');
+      lifted.piece.style.setProperty('--from', String(shownSize(map) / lifted.piece.offsetWidth));
+      drop = lifted.drop;
+      tip.textContent = designById.get(sticker.properties.design)!.label;
+      map.getCanvasContainer().classList.add('over-sticker');
+    }
+    const { x, y } = map.project(sticker.geometry.coordinates as [number, number]);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
     tip.hidden = false;
   });
-  map.on('mouseleave', layers, () => {
-    tip.hidden = true;
+  map.on('mouseleave', layers, leave);
+
+  map.on('click', layers, (event) => {
+    if (isPlacing() || !(event.originalEvent.target instanceof HTMLCanvasElement)) return;
+    const design = designById.get(stickerById(event.features?.[0]?.id)?.properties.design ?? '');
+    if (!design) return;
+    leave();
+    viewImage(design.art, design.label, 'sticker-art');
   });
 }
 
-let collection: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
+let collection: FeatureCollection<Point, Sticker['properties']> = { type: 'FeatureCollection', features: [] };
+
+const stickerById = (id: unknown) => collection.features.find((feature) => feature.id === id);
 
 const redraw = (map: MapLibreMap) => (map.getSource('stickers') as GeoJSONSource | undefined)?.setData(collection);
 
 export function putSticker(map: MapLibreMap, sticker: { id?: number; coordinates: [number, number]; design: string }) {
   const id = sticker.id ?? Math.max(-1, ...collection.features.map((feature) => Number(feature.id))) + 1;
-  const existing = collection.features.find((feature) => feature.id === id);
+  const existing = stickerById(id);
   if (existing) {
     existing.geometry.coordinates = sticker.coordinates;
     existing.properties = { ...existing.properties, design: sticker.design };
@@ -124,7 +178,7 @@ export function putSticker(map: MapLibreMap, sticker: { id?: number; coordinates
     collection.features.push({
       type: 'Feature',
       id,
-      properties: { design: sticker.design, tilt: Math.round(Math.random() * 24 - 12) },
+      properties: { design: sticker.design, tilt: tilt(Math.random) },
       geometry: { type: 'Point', coordinates: sticker.coordinates },
     });
   }
@@ -132,23 +186,31 @@ export function putSticker(map: MapLibreMap, sticker: { id?: number; coordinates
   return id;
 }
 
+export async function stick(map: MapLibreMap, id: number) {
+  const sticker = stickerById(id);
+  if (!sticker) return;
+  const { piece, drop } = layOver(map, sticker, 'sticker-stick');
+  piece.style.width = `${shownSize(map)}px`;
+  const drawnByMap = { source: 'stickers', id };
+  map.setFeatureState(drawnByMap, { sticking: true });
+  await Promise.allSettled(piece.getAnimations().map((animation) => animation.finished));
+  map.setFeatureState(drawnByMap, { sticking: false });
+  drop();
+}
+
 export function removeSticker(map: MapLibreMap, id: number) {
   collection.features = collection.features.filter((feature) => feature.id !== id);
   redraw(map);
 }
 
-// One source, two layers: dots when zoomed out, drawn designs when zoomed in.
+// One source, two layers: dots when zoomed out, the designs' artwork when zoomed in.
 export async function addStickers(map: MapLibreMap) {
-  // style.css may move the dot-to-design switch and scale both.
-  const SWITCH_ZOOM = numberToken('--sticker-switch-zoom', DEFAULT_SWITCH_ZOOM);
+  switchZoom = numberToken('--sticker-switch-zoom', DEFAULT_SWITCH_ZOOM);
+  designScale = numberToken('--sticker-design-scale', 1);
   const dotScale = numberToken('--sticker-dot-scale', 1);
-  const designScale = numberToken('--sticker-design-scale', 1);
 
-  await designFontReady();
-  for (const design of designs) {
-    const { image, pixelRatio } = drawDesign(design);
-    map.addImage(`design-${design.id}`, image, { pixelRatio });
-  }
+  const drawn = await Promise.all(designs.map(drawDesign));
+  designs.forEach((design, i) => map.addImage(`design-${design.id}`, drawn[i].image, { pixelRatio: drawn[i].pixelRatio }));
 
   collection = generateStickers();
   map.addSource('stickers', { type: 'geojson', data: collection });
@@ -157,10 +219,11 @@ export async function addStickers(map: MapLibreMap) {
     id: 'sticker-dots',
     type: 'circle',
     source: 'stickers',
-    maxzoom: SWITCH_ZOOM,
+    maxzoom: switchZoom,
     paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1.5 * dotScale, SWITCH_ZOOM, 3.5 * dotScale],
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1.5 * dotScale, switchZoom, 3.5 * dotScale],
       'circle-color': colour('--sticker-dot'),
+      'circle-opacity': SHOWN_OPACITY,
     },
   });
 
@@ -168,14 +231,15 @@ export async function addStickers(map: MapLibreMap) {
     id: 'sticker-designs',
     type: 'symbol',
     source: 'stickers',
-    minzoom: SWITCH_ZOOM,
+    minzoom: switchZoom,
     layout: {
       'icon-image': ['concat', 'design-', ['get', 'design']],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], SWITCH_ZOOM, 0.6 * designScale, SWITCH_ZOOM + 2, designScale],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], switchZoom, SMALL * designScale, switchZoom + GROW_ZOOMS, designScale],
       'icon-rotate': ['get', 'tilt'],
       'icon-allow-overlap': true,
     },
+    paint: { 'icon-opacity': SHOWN_OPACITY },
   });
 
-  addStickerTip(map, ['sticker-dots', 'sticker-designs']);
+  addStickerHover(map, ['sticker-dots', 'sticker-designs']);
 }

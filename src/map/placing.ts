@@ -1,8 +1,8 @@
 import type { MapLibreMap } from 'maplibre-gl';
-import designs from '../data/sticker-designs.json';
+import { designs } from './designs';
 import { node } from './helpers';
 import { closePanel, openPanel, showBeside, uncover } from './panel';
-import { drawDesign, putSticker, removeSticker } from './stickers';
+import { putSticker, removeSticker, stick } from './stickers';
 
 // mock behavior for now
 const ROLL = 10;
@@ -51,6 +51,7 @@ export function addPlacing(map: MapLibreMap) {
           kept = true;
           left -= 1;
           closePanel();
+          stick(map, placed.id);
         },
       );
       openPanel({ label: 'leave a sticker', compact: true }, form, badge, () => {
@@ -74,12 +75,9 @@ function designForm(onChoose: (design: string) => void, onSubmit: () => void): N
     input.value = design.id;
     input.checked = i === 0;
 
-    const { image, pixelRatio } = drawDesign(design);
-    const picture = node('canvas');
-    picture.width = image.width;
-    picture.height = image.height;
-    picture.style.width = `${image.width / pixelRatio}px`;
-    picture.getContext('2d')!.putImageData(image, 0, 0);
+    const picture = node('img', 'sticker-art');
+    picture.src = design.art;
+    picture.alt = '';
 
     return node('label', 'sticker-option', input, picture, node('span', i === 0 ? 'tag' : '', design.label));
   });
