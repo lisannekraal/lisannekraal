@@ -79,24 +79,88 @@ function designForm(onChoose: (design: string) => void, onSubmit: () => void): N
     picture.src = design.art;
     picture.alt = '';
 
-    return node('label', 'sticker-option', input, picture, node('span', i === 0 ? 'tag' : '', design.label));
+    return node('label', 'sticker-option', input, picture, node('span', '', design.label));
   });
 
-  const choices = node('fieldset', 'sticker-options', node('legend', '', 'what will your sticker say?'), ...options);
+  const choices = node('fieldset', 'sticker-options', ...options);
   choices.addEventListener('change', (event) => {
-    const chosen = event.target as HTMLInputElement;
-    for (const option of options) option.lastElementChild!.className = option.contains(chosen) ? 'tag' : '';
-    onChoose(chosen.value);
+    onChoose((event.target as HTMLInputElement).value);
   });
+  swipeThrough(
+    choices,
+    options.map((option) => option.control as HTMLInputElement),
+  );
 
   const submit = node('button', 'button', 'stick it');
   submit.type = 'button';
   submit.addEventListener('click', onSubmit);
 
   return [
-    node('p', 'panel-lead', 'Thanks for helping me spread stickers. Below you can pick what it says and submit.'),
+    node('p', 'panel-lead', 'To help me spread stickers, pick what it says and submit'),
     choices,
     node('p', 'panel-note', 'click the map again to move it'),
     node('div', 'panel-actions', submit),
   ];
+}
+
+function swipeThrough(choices: HTMLElement, inputs: HTMLInputElement[]) {
+  const count = inputs.length;
+  const half = Math.floor(count / 2);
+  const chosen = () => inputs.findIndex((input) => input.checked);
+
+  const arrange = () => {
+    const middle = chosen();
+    inputs.forEach((input, i) => {
+      const placeInLoop = ((i - middle + half + count) % count) - half;
+      input.parentElement!.style.setProperty('--offset', String(placeInLoop));
+    });
+  };
+
+  const choose = (index: number) => {
+    const input = inputs[(index + count) % count];
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  const FLICK_PX_PER_MS = 0.4;
+  const FLICK_ENDS_AFTER_MS = 80;
+  let step = 0;
+  let touch: { startX: number; midSlide: number; x: number; time: number; speed: number } | undefined;
+
+  const drag = (px: number) => {
+    choices.dataset.dragging = '';
+    choices.style.setProperty('--drag', `${Math.max(-step, Math.min(step, px))}px`);
+  };
+
+  const release = (direction: number) => {
+    touch = undefined;
+    delete choices.dataset.dragging;
+    choices.style.removeProperty('--drag');
+    if (direction) choose(chosen() - direction);
+  };
+
+  choices.addEventListener('pointerdown', (event) => {
+    step = parseFloat(getComputedStyle(choices).getPropertyValue('--swipe-step'));
+    if (event.pointerType !== 'touch' || !step) return;
+    const midSlide = parseFloat(getComputedStyle(inputs[chosen()].parentElement!).translate) || 0;
+    touch = { startX: event.clientX, midSlide, x: event.clientX, time: event.timeStamp, speed: 0 };
+    drag(midSlide);
+  });
+  choices.addEventListener('pointermove', (event) => {
+    if (!touch) return;
+    touch.speed = (event.clientX - touch.x) / Math.max(event.timeStamp - touch.time, 1);
+    touch.x = event.clientX;
+    touch.time = event.timeStamp;
+    drag(touch.midSlide + touch.x - touch.startX);
+  });
+  choices.addEventListener('pointerup', (event) => {
+    if (!touch) return;
+    const travel = touch.x - touch.startX;
+    const flicked = event.timeStamp - touch.time < FLICK_ENDS_AFTER_MS && Math.abs(touch.speed) > FLICK_PX_PER_MS;
+    const swiped = Math.abs(travel) > step / 4;
+    release(flicked ? Math.sign(touch.speed) : swiped ? Math.sign(travel) : 0);
+  });
+  choices.addEventListener('pointercancel', () => release(0));
+  choices.addEventListener('change', arrange);
+  arrange();
 }
