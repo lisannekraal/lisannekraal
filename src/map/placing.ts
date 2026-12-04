@@ -2,20 +2,21 @@ import type { MapLibreMap } from 'maplibre-gl';
 import { designs } from './designs';
 import { node } from './helpers';
 import { closePanel, openPanel, showBeside, uncover } from './panel';
-import { putSticker, removeSticker, stick } from './stickers';
+import { putDraft, removeDraft, saveDraft, stick } from './stickers';
 
-// mock behavior for now
-const ROLL = 10;
 const PLACING_ZOOM = 15;
+const ROLL_EMPTY = 'your roll is empty, come back tomorrow';
+const NOT_STUCK = 'that did not stick, try again';
 
 // leaving a sticker
-export function addPlacing(map: MapLibreMap) {
+export function addPlacing(map: MapLibreMap, rollLeft: number) {
   const badge = document.getElementById('sticker-action')!;
   const roll = badge.querySelector('.sticker-roll')!;
 
-  let left = ROLL;
+  let left = rollLeft;
   let armed = false;
-  let draft: { id: number; design: string; coordinates: [number, number] } | undefined;
+  let saving = false;
+  let draft: { design: string; coordinates: [number, number] } | undefined;
 
   const setArmed = (on: boolean) => {
     armed = on;
@@ -31,31 +32,39 @@ export function addPlacing(map: MapLibreMap) {
   });
 
   map.on('click', (event) => {
-    if (!armed || !(event.originalEvent.target instanceof HTMLCanvasElement)) return;
-    const coordinates = event.lngLat.toArray() as [number, number];
+    if (!armed || saving || !(event.originalEvent.target instanceof HTMLCanvasElement)) return;
+    const coordinates = event.lngLat.wrap().toArray() as [number, number];
 
     if (draft) {
       draft.coordinates = coordinates;
-      putSticker(map, draft);
+      putDraft(map, draft);
     } else {
-      const design = designs[0].id;
-      const placed = { id: putSticker(map, { coordinates, design }), design, coordinates };
+      const placed = { design: designs[0].id, coordinates };
       draft = placed;
+      putDraft(map, placed);
       let kept = false;
       const form = designForm(
         (chosen) => {
           placed.design = chosen;
-          putSticker(map, placed);
+          putDraft(map, placed);
         },
-        () => {
+        async () => {
+          saving = true;
+          const result = await saveDraft(map);
+          saving = false;
+          if (!result.saved) {
+            if (result.rollEmpty) left = 0;
+            return result.rollEmpty ? ROLL_EMPTY : NOT_STUCK;
+          }
           kept = true;
-          left -= 1;
+          left = result.left;
           closePanel();
-          stick(map, placed.id);
+          setArmed(false);
+          stick(map, result.id);
         },
       );
       openPanel({ label: 'leave a sticker', compact: true }, form, badge, () => {
-        if (!kept) removeSticker(map, placed.id);
+        if (!kept) removeDraft(map);
         draft = undefined;
         setArmed(false);
         uncover(map);
@@ -67,7 +76,7 @@ export function addPlacing(map: MapLibreMap) {
   setArmed(false);
 }
 
-function designForm(onChoose: (design: string) => void, onSubmit: () => void): Node[] {
+function designForm(onChoose: (design: string) => void, onSubmit: () => Promise<string | undefined>): Node[] {
   const options = designs.map((design, i) => {
     const input = node('input');
     input.type = 'radio';
@@ -91,14 +100,22 @@ function designForm(onChoose: (design: string) => void, onSubmit: () => void): N
     options.map((option) => option.control as HTMLInputElement),
   );
 
+  const note = node('p', 'panel-note', 'click the map again to move it');
+
   const submit = node('button', 'button', 'stick it');
   submit.type = 'button';
-  submit.addEventListener('click', onSubmit);
+  submit.addEventListener('click', async () => {
+    submit.disabled = true;
+    const problem = await onSubmit();
+    if (!problem) return;
+    note.textContent = problem;
+    submit.disabled = false;
+  });
 
   return [
     node('p', 'panel-lead', 'To help me spread stickers, pick what it says and submit'),
     choices,
-    node('p', 'panel-note', 'click the map again to move it'),
+    note,
     node('div', 'panel-actions', submit),
   ];
 }

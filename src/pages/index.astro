@@ -33,9 +33,9 @@ const description = 'Building digital infrastructure for communities';
     <StickerBadge />
     <div id="marquee" aria-hidden="true">
       <div class="marquee-track">
-        {/* Two identical copies make the loop seamless. src/map/visits.ts fills and shows .visits. */}
+        {/* Two identical copies make the loop seamless. src/map/visits.ts fills and shows .visits, src/map/stickers.ts .stickers. */}
         {[0, 1].map(() => (
-          <span>214 stickers on the map * visitors: <span class="visits" hidden><span class="visit-count"></span> * </span>latest blog: Lorem Ipsum * community sauna launches Dec 2026 * </span>
+          <span><span class="stickers" hidden><span class="stickers-total"></span> on the map * </span>visitors: <span class="visits" hidden><span class="visit-count"></span> * </span>latest blog: Lorem Ipsum * community sauna launches Dec 2026 * </span>
         ))}
       </div>
     </div>

@@ -1,5 +1,6 @@
 ---
 // The "leave a sticker" button
+import { ROLL } from '../stickers/rules';
 ---
 
 <button id="sticker-action" type="button" aria-pressed="false">
@@ -8,5 +9,5 @@
     <text><textPath href="#ring-path" textLength="238">leave a sticker + leave a sticker + </textPath></text>
   </svg>
   <span class="sticker-label">Leave a sticker</span>
-  <span class="sticker-roll"><span class="sticker-count">10</span> left on your roll</span>
+  <span class="sticker-roll"><span class="sticker-count">{ROLL}</span> left on your roll</span>
 </button>

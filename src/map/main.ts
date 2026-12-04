@@ -62,10 +62,9 @@ map.on('zoom', zoomBand);
 zoomBand();
 
 map.on('load', () => {
-  addStickers(map);
+  addStickers(map).then((left) => addPlacing(map, left));
   addCyclist(map);
   addPins(map);
-  addPlacing(map);
 });
 
 const menuToggle = document.getElementById('menu-toggle')!;
