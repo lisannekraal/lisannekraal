@@ -1,6 +1,7 @@
 /** The one panel on the page. Pins, the cyclist and the sticker badge fill it with their own content. */
 
 import type { MapLibreMap } from 'maplibre-gl';
+import { pageTitle } from '../site/title';
 
 const panel = document.getElementById('panel')!;
 const label = document.getElementById('panel-label')!;
@@ -94,10 +95,38 @@ type Heading = {
   pin?: string;
   status?: string;
   compact?: boolean;
+  path?: string;
+  title?: string;
 };
 
+const { home = '/', title: homeTitle = document.title } = document.documentElement.dataset;
+const currentPath = () => location.pathname.replace(/(.)\/$/, '$1');
+
+let shown: Heading | undefined;
+let addressPending = false;
+
+function showAddress() {
+  addressPending = false;
+  const path = shown?.path ?? home;
+  if (currentPath() !== path) history.pushState(null, '', path);
+  document.title = pageTitle(homeTitle, shown?.title);
+}
+
+function addressFollowsPanel(heading?: Heading) {
+  shown = heading;
+  if (addressPending) return;
+  addressPending = true;
+  setTimeout(showAddress);
+}
+
+export function followAddress(open: (path: string) => void) {
+  const follow = () => (currentPath() === home ? closePanel(false) : open(currentPath()));
+  addEventListener('popstate', follow);
+  follow();
+}
+
 export function openPanel(heading: Heading, nodes: Node[], from: HTMLElement, onClose?: () => void) {
-  closePanel(false);
+  hidePanel();
   opener = from;
   openedByKeyboard = usingKeyboard;
   whenClosed = onClose;
@@ -116,9 +145,10 @@ export function openPanel(heading: Heading, nodes: Node[], from: HTMLElement, on
   panel.hidden = false;
   panel.scrollTop = 0;
   if (openedByKeyboard) closeButton.focus();
+  addressFollowsPanel(heading);
 }
 
-export function closePanel(restoreFocus = true) {
+function hidePanel() {
   if (panel.hidden) return;
   panel.hidden = true;
   inView.disconnect();
@@ -127,6 +157,12 @@ export function closePanel(restoreFocus = true) {
   playing = undefined;
   whenClosed?.();
   whenClosed = undefined;
+}
+
+export function closePanel(restoreFocus = true) {
+  if (panel.hidden) return;
+  hidePanel();
+  addressFollowsPanel();
   if (restoreFocus && openedByKeyboard) opener?.focus();
 }
 

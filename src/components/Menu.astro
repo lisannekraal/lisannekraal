@@ -1,18 +1,25 @@
 ---
 import pins from '../data/pins.json';
+
+interface Props {
+  current: 'map' | 'notes';
+}
+
+const { current } = Astro.props;
+const currentPage = (page: Props['current']) => (page === current ? 'page' : undefined);
 ---
 
 <nav id="menu" aria-label="Site">
-  <a href="/" aria-current="page">map</a>
+  <a href="/" aria-current={currentPage('map')}>map</a>
   {
     pins.map((pin, i) => (
-      <a href={`#${pin.id}`} class:list={['menu-sub', { 'menu-sub-last': i === pins.length - 1 }]} data-open={pin.id}>
+      <a href={`/projects/${pin.id}`} class:list={['menu-sub', { 'menu-sub-last': i === pins.length - 1 }]} data-open={pin.id}>
         {pin.title}
       </a>
     ))
   }
-  <a href="/notes">notes</a>
-  <a href="#about" data-open="about">about</a>
+  <a href="/notes" aria-current={currentPage('notes')}>notes</a>
+  <a href="/about" data-open="about">about</a>
 </nav>
 <div class="menu-contact">
   <p class="menu-contact-title">contact</p>

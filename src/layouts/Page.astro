@@ -1,0 +1,44 @@
+---
+import '../styles/base.css';
+import '../styles/style.css';
+import Menu from '../components/Menu.astro';
+import Panel from '../components/Panel.astro';
+import { pageTitle } from '../site/title';
+
+interface Props {
+  current: 'map' | 'notes';
+  title?: string;
+  opened?: string;
+  description?: string;
+}
+
+const NAME = 'lisan, full-stack platform developer';
+const STATEMENT = 'Building digital infrastructure for communities';
+const HOME = { map: '/', notes: '/notes' };
+
+const { current, title = NAME, opened, description = STATEMENT } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-home={HOME[current]} data-title={title}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle(title, opened)}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body data-page={current}>
+    <slot name="under" />
+    <div class="texture" aria-hidden="true"></div>
+    <header id="site-header">
+      <a class="site-name" href="/about" data-open="about">{NAME}</a>
+      <p class="site-statement">{STATEMENT}</p>
+    </header>
+    <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">menu</button>
+    <Menu current={current} />
+    <slot />
+    <Panel />
+  </body>
+</html>

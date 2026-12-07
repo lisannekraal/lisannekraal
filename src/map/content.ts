@@ -1,6 +1,6 @@
 import about from '../data/about.json';
-import contact from '../data/contact.json';
 import pins from '../data/pins.json';
+import { emailAddress } from '../site/contact';
 import { node } from './helpers';
 
 /** What goes inside the panel. A project's own text comes from src/data/pins.json, the about text from src/data/about.json. */
@@ -34,8 +34,6 @@ function link(url: string) {
   anchor.rel = 'noopener';
   return anchor;
 }
-
-export const emailAddress = () => `${contact.email.user}@${contact.email.domain}`;
 
 const EMAIL = '[email]';
 function withEmail(text: string): Node | string {

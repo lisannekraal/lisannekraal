@@ -1,12 +1,10 @@
 import { MapLibreMap, addProtocol, setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { Protocol } from 'pmtiles';
-import '../styles/base.css';
-import '../styles/style.css';
 import tiles from '../data/tiles.json';
-import { emailAddress } from './content';
+import { setMenu } from '../site/menu';
 import { addCyclist } from './cyclist';
+import { followAddress } from './panel';
 import { addPins } from './pins';
 import { addPlacing } from './placing';
 import { addStickers } from './stickers';
@@ -65,28 +63,20 @@ map.on('load', () => {
   addStickers(map).then((left) => addPlacing(map, left));
   addCyclist(map);
   addPins(map);
+  followAddress((path) => openOnMap(path.split('/').pop()!));
 });
 
-const menuToggle = document.getElementById('menu-toggle')!;
-const setMenu = (open: boolean) => {
-  document.documentElement.dataset.menu = open ? 'open' : 'closed';
-  menuToggle.setAttribute('aria-expanded', String(open));
-};
-menuToggle.addEventListener('click', () => setMenu(document.documentElement.dataset.menu !== 'open'));
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setMenu(false);
-});
-setMenu(false);
-
-for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-mail]')) link.href = `mailto:${emailAddress()}`;
+function openOnMap(id: string) {
+  const opener = id === 'about' ? '.cyclist' : `.pin[data-pin="${id}"]`;
+  document.querySelector<HTMLElement>(opener)?.click();
+}
 
 document.addEventListener('click', (event) => {
   const link = (event.target as Element).closest<HTMLElement>('[data-open]');
   if (!link) return;
   event.preventDefault();
   setMenu(false);
-  const opener = link.dataset.open === 'about' ? '.cyclist' : `.pin[data-pin="${link.dataset.open}"]`;
-  document.querySelector<HTMLElement>(opener)?.click();
+  openOnMap(link.dataset.open!);
 });
 
 // For poking at the map from the browser console.

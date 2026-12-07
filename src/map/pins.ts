@@ -7,7 +7,12 @@ export function addPins(map: MapLibreMap) {
   const index = document.getElementById('project-index')!;
 
   const open = (pin: Pin, from: HTMLElement) => {
-    openPanel({ label: pin.title, pin: pin.id, status: pin.status }, projectContent(pin), from, () => uncover(map));
+    openPanel(
+      { label: pin.title, pin: pin.id, status: pin.status, path: `/projects/${pin.id}`, title: pin.title },
+      projectContent(pin),
+      from,
+      () => uncover(map),
+    );
     showBeside(map, { center: pin.coordinates as [number, number] });
   };
 

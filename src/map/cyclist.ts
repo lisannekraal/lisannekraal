@@ -3,7 +3,7 @@ import { Marker, type MapLibreMap } from 'maplibre-gl';
 import routeFile from '../data/route.geojson?raw';
 import { aboutContent } from './content';
 import { node } from './helpers';
-import { openPanel } from './panel';
+import { openPanel, showBeside, uncover } from './panel';
 import { markerFor } from './pins';
 import { colour } from './tokens';
 
@@ -89,6 +89,10 @@ export function addCyclist(map: MapLibreMap) {
   };
   element.addEventListener('click', () => {
     setStopped(true);
-    openPanel({ label: 'lisan', pin: 'about' }, aboutContent(), element, () => setStopped(false));
+    openPanel({ label: 'lisan', pin: 'about', path: '/about', title: 'about' }, aboutContent(), element, () => {
+      setStopped(false);
+      uncover(map);
+    });
+    showBeside(map, { center: marker.getLngLat().toArray() });
   });
 }

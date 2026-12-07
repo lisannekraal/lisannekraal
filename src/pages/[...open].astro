@@ -1,0 +1,37 @@
+---
+import 'maplibre-gl/dist/maplibre-gl.css';
+import StickerBadge from '../components/StickerBadge.astro';
+import pins from '../data/pins.json';
+import Page from '../layouts/Page.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { open: undefined }, props: {} },
+    { params: { open: 'about' }, props: { opened: 'about' } },
+    ...pins.map((pin) => ({
+      params: { open: `projects/${pin.id}` },
+      props: { opened: pin.title, description: pin.lead },
+    })),
+  ];
+}
+
+const { opened, description } = Astro.props;
+---
+
+<Page current="map" opened={opened} description={description}>
+  <div id="map" slot="under"></div>
+  <!-- The projects as a plain list; hidden unless style.css shows it. Filled by src/map/pins.ts. -->
+  <ul id="project-index" aria-label="Projects"></ul>
+  <StickerBadge />
+  <div id="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {/* Two identical copies make the loop seamless. src/map/visits.ts fills and shows .visits, src/map/stickers.ts .stickers. */}
+      {[0, 1].map(() => (
+        <span><span class="stickers" hidden><span class="stickers-total"></span> on the map * </span>visitors: <span class="visits" hidden><span class="visit-count"></span> * </span>latest blog: Lorem Ipsum * community sauna launches Dec 2026 * </span>
+      ))}
+    </div>
+  </div>
+  <script>
+    import '../map/main.ts';
+  </script>
+</Page>

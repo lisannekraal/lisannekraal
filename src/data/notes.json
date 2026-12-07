@@ -1,0 +1,29 @@
+[
+  {
+    "id": "mock-note-one",
+    "title": "Mock note one",
+    "date": "2026-12-01",
+    "summary": "A short text that introduces the first mock note in two sentences. It is shown in the list of notes.",
+    "image": "mock.jpeg",
+    "imageTitle": "Mock image title one",
+    "body": "This is the opening paragraph of a mock note. It stands in for the real article and shows how **bold**, *italic* and [a link](https://example.com) look.\n\n## A heading inside the note\n\nA second paragraph, a little longer, so the panel has something to scroll. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n\n- A first point\n- A second point\n- A third point\n\n> A quote that someone could have said.\n\nA closing paragraph. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+  },
+  {
+    "id": "mock-note-two",
+    "title": "Mock note two",
+    "date": "2026-11-12",
+    "summary": "The second mock note, with a short text of its own.",
+    "image": "mock.jpeg",
+    "imageTitle": "Mock image title two",
+    "body": "A mock note of a single section. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.\n\nExcepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+  },
+  {
+    "id": "mock-note-three",
+    "title": "Mock note three",
+    "date": "2026-10-03",
+    "summary": "The third and oldest mock note. Its short text runs a bit longer than the others, to show how a row copes with three lines of text.",
+    "image": "mock.jpeg",
+    "imageTitle": "Mock image title three",
+    "body": "The oldest mock note.\n\n## First part\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n\n## Second part\n\n1. One\n2. Two\n3. Three\n\nUt enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+  }
+]

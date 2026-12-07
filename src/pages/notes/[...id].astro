@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import NoteArticle from '../../components/NoteArticle.astro';
+import Page from '../../layouts/Page.astro';
+import { notes } from '../../notes/notes';
+
+export function getStaticPaths() {
+  return [{ params: { id: undefined } }, ...notes.map((note) => ({ params: { id: note.id } }))];
+}
+
+const opened = notes.find((note) => note.id === Astro.params.id);
+---
+
+<Page
+  current="notes"
+  title="notes · lisan"
+  opened={opened?.title}
+  description={opened?.summary ?? 'Notes on building digital infrastructure for communities'}
+>
+  <main id="notes">
+    <h1>notes/</h1>
+    <ul class="note-list">
+      {
+        notes.map((note) => (
+          <li>
+            <a class="note-row" href={note.path} data-note={note.id}>
+              <span class="note-row-title">{note.title}</span>
+              <span class="note-branch">
+                <Image src={note.image} alt="" width={264} />
+                <span class="note-row-text">
+                  <time class="panel-date" datetime={note.date}>{note.dateText}</time>
+                  <span>{note.summary}</span>
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+  {
+    notes.map((note) => (
+      <template data-note-content={note.id} data-title={note.title}>
+        <NoteArticle note={note} />
+      </template>
+    ))
+  }
+  <script>
+    import '../../notes/main.ts';
+  </script>
+</Page>

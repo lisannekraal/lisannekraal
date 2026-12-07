@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import type { Note } from '../notes/notes';
+
+interface Props {
+  note: Note;
+}
+
+const { note } = Astro.props;
+---
+
+<article class="note">
+  <h2 class="note-title">{note.title}</h2>
+  <p class="panel-date"><time datetime={note.date}>{note.dateText}</time></p>
+  <figure class="note-picture">
+    <Image src={note.image} alt={note.imageTitle} widths={[560, 1120, 1328]} sizes="(max-width: 640px) 100vw, clamp(504px, calc(40vw + 8px), 664px)" />
+    <figcaption>{note.imageTitle}</figcaption>
+  </figure>
+  <div class="note-body" set:html={note.html} />
+  <p class="note-end"><a class="button" href="/notes" data-close-panel>check out other notes</a></p>
+</article>
