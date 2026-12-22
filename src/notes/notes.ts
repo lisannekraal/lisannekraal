@@ -5,6 +5,7 @@ const images = import.meta.glob<ImageMetadata>('../assets/images/*', { import: '
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export const notes = entries
+  .filter((entry) => !entry.draft)
   .map((entry) => {
     const image = images[`../assets/images/${entry.image}`];
     if (!image) throw new Error(`No image ${entry.image} in src/assets/images for note ${entry.id}`);
