@@ -6,9 +6,6 @@ dist/
 !.env.example
 .DS_Store
 
-# Tile extracts: large binaries, recreate with `npm run tiles`
-public/tiles/*.pmtiles
-
 # Playwright MCP output
 .playwright-mcp/
 
